@@ -1,69 +1,173 @@
-import Image from "next/image";
+'use client'
 
-export default function Home() {
+import { useUser } from '@/context/UserContext'
+import { getRankInfo } from '@/lib/gamification'
+import { Flame, Award, Coins, QrCode, Gift, BarChart3, ShieldCheck } from 'lucide-react'
+import Link from 'next/link'
+
+export default function HomePage() {
+  const { user, loading, isMockMode, switchMockRole } = useUser()
+
+  if (loading || !user) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-emerald-50">
+        <div className="text-center space-y-2">
+          <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
+          <p className="text-emerald-800 font-medium">กำลังเชื่อมต่อข้อมูลรักษ์โลก...</p>
+        </div>
+      </div>
+    )
+  }
+
+  const { currentRank, nextRank, progress, pointsToNext } = getRankInfo(user.lifetime_points)
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert h-5 w-[100px]"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the{" "}
-            <code className="rounded bg-black/[.06] px-1.5 py-0.5 font-mono text-[0.9em] dark:bg-white/[.08]">
-              page.js
-            </code>{" "}
-            file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <main className="min-h-screen max-w-md mx-auto bg-slate-50 pb-24 shadow-sm">
+      {isMockMode && (
+        <div className="bg-amber-100 border-b border-amber-200 px-4 py-2 text-xs flex items-center justify-between">
+          <span className="font-semibold text-amber-800">โหมดทดสอบ (Dev):</span>
+          <div className="flex gap-1">
+            {['user', 'watcher', 'admin'].map((r) => (
+              <button
+                key={r}
+                onClick={() => switchMockRole(r)}
+                className={`px-2 py-0.5 rounded capitalize ${
+                  user.role === r ? 'bg-amber-600 text-white font-bold' : 'bg-white text-amber-800'
+                }`}
+              >
+                {r}
+              </button>
+            ))}
+          </div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert h-[14px] w-4"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={14}
+      )}
+
+      <header className="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-6 rounded-b-3xl shadow-md">
+        <div className="flex items-center gap-4">
+          <img
+            src={user.picture_url}
+            alt={user.display_name}
+            className="w-14 h-14 rounded-full border-2 border-white/80 bg-white"
+          />
+          <div className="flex-1">
+            <p className="text-emerald-100 text-xs">สวัสดีคุณ</p>
+            <h1 className="text-lg font-bold truncate">{user.display_name}</h1>
+            <span className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold mt-1 ${currentRank.bg} ${currentRank.color}`}>
+              {currentRank.badge} {currentRank.name}
+            </span>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-3 mt-6">
+          <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 border border-white/20">
+            <div className="flex items-center gap-1.5 text-emerald-100 text-xs">
+              <Coins className="w-4 h-4 text-amber-300" />
+              <span>แต้มแลกของรางวัล</span>
+            </div>
+            <p className="text-2xl font-extrabold mt-1">{user.total_points} <span className="text-xs font-normal">pts</span></p>
+          </div>
+
+          <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 border border-white/20">
+            <div className="flex items-center gap-1.5 text-emerald-100 text-xs">
+              <Flame className="w-4 h-4 text-orange-400" />
+              <span>ทำต่อเนื่อง (Streak)</span>
+            </div>
+            <p className="text-2xl font-extrabold mt-1">{user.current_streak} <span className="text-xs font-normal">วัน</span></p>
+          </div>
+        </div>
+      </header>
+
+      <section className="px-4 -mt-4">
+        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
+          <div className="flex justify-between items-center text-xs mb-2">
+            <span className="font-semibold text-slate-700 flex items-center gap-1">
+              <Award className="w-4 h-4 text-emerald-600" />
+              แต้มสะสมตลอดกาล: {user.lifetime_points} pts
+            </span>
+            {nextRank ? (
+              <span className="text-slate-500">อีก {pointsToNext} pts สู่ {nextRank.name}</span>
+            ) : (
+              <span className="text-amber-600 font-bold">แรงค์สูงสุดแล้ว!</span>
+            )}
+          </div>
+          <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+            <div
+              className="bg-emerald-500 h-full rounded-full transition-all duration-500"
+              style={{ width: `${progress}%` }}
             />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
+          </div>
         </div>
-      </main>
-    </div>
-  );
+      </section>
+
+      <section className="p-4 space-y-3 mt-2">
+        <h2 className="text-sm font-bold text-slate-700 px-1">เมนูใช้งาน</h2>
+
+        <Link
+          href="/scan"
+          className="flex items-center justify-between bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-2xl shadow-sm transition"
+        >
+          <div className="flex items-center gap-3">
+            <div className="bg-white/20 p-2.5 rounded-xl">
+              <QrCode className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="font-bold">บันทึกการเทแยกน้ำ</p>
+              <p className="text-xs text-emerald-100">ถ่ายรูปรับแต้ม + อัพแรงค์</p>
+            </div>
+          </div>
+          <span className="text-lg font-bold">→</span>
+        </Link>
+
+        <Link
+          href="/rewards"
+          className="flex items-center justify-between bg-white hover:bg-slate-50 border border-slate-200 p-4 rounded-2xl shadow-sm transition"
+        >
+          <div className="flex items-center gap-3">
+            <div className="bg-amber-100 text-amber-600 p-2.5 rounded-xl">
+              <Gift className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="font-bold text-slate-800">แลกของรางวัล</p>
+              <p className="text-xs text-slate-500">ใช้แต้มแลกของที่ระลึก / คูปอง</p>
+            </div>
+          </div>
+          <span className="text-slate-400">→</span>
+        </Link>
+
+        {(user.role === 'watcher' || user.role === 'admin') && (
+          <Link
+            href="/watcher"
+            className="flex items-center justify-between bg-sky-50 hover:bg-sky-100 border border-sky-200 p-4 rounded-2xl transition"
+          >
+            <div className="flex items-center gap-3">
+              <div className="bg-sky-600 text-white p-2.5 rounded-xl">
+                <ShieldCheck className="w-6 h-6" />
+              </div>
+              <div>
+                <p className="font-bold text-sky-900">เมนูทีม Watchers</p>
+                <p className="text-xs text-sky-700">บันทึกปริมาตรน้ำและตรวจความสะอาด</p>
+              </div>
+            </div>
+            <span className="text-sky-600 font-bold">→</span>
+          </Link>
+        )}
+
+        <Link
+          href="/dashboard"
+          className="flex items-center justify-between bg-white hover:bg-slate-50 border border-slate-200 p-4 rounded-2xl shadow-sm transition"
+        >
+          <div className="flex items-center gap-3">
+            <div className="bg-teal-100 text-teal-600 p-2.5 rounded-xl">
+              <BarChart3 className="w-6 h-6" />
+            </div>
+            <div>
+              <p className="font-bold text-slate-800">สถิติโครงการ (Realtime)</p>
+              <p className="text-xs text-slate-500">ดูยอดลดคาร์บอนและกิจกรรมสด</p>
+            </div>
+          </div>
+          <span className="text-slate-400">→</span>
+        </Link>
+      </section>
+    </main>
+  )
 }
