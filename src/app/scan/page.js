@@ -4,7 +4,7 @@ import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useUser } from '@/context/UserContext';
-import { calculateEcoRank } from '@/lib/gamification';
+// import { calculateEcoRank } from '@/lib/gamification';
 
 export default function ScanPage() {
     const router = useRouter();
@@ -17,7 +17,7 @@ export default function ScanPage() {
     const [loading, setLoading] = useState(false);
     const [errorMsg, setErrorMsg] = useState('');
 
-    constdropPoints = [
+    const dropPoints = [
         { id: 'point-1', name: 'Point 1' },
         { id: 'point-2', name: 'Point 2' },
         { id: 'point-3', name: 'Point 3' },
@@ -88,7 +88,7 @@ export default function ScanPage() {
             const earnedPoints = basePoints + streakBonus;
 
             const updatedTotalPoints = (user.points || 0) + earnedPoints;
-            const newRank = calculateEcoRank ? calculateEcoRank(updatedTotalPoints) : user.eco_rank;
+            const newRank = user.eco_rank;
 
             const { error: logError } = await supabase.from('user_logs').insert([
                 {
@@ -123,5 +123,121 @@ export default function ScanPage() {
             setLoading(false);
         }
     };
+    return (
+    <div className="min-h-screen bg-slate-50 p-4 pb-20">
+      <div className="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
+        <div className="flex items-center justify-between mb-6">
+          <button
+            type="button"
+            onClick={() => router.push('/')}
+            className="text-slate-500 hover:text-slate-800 text-sm font-medium"
+          >
+            &larr; กลับหน้าหลัก
+          </button>
+          <h1 className="text-lg font-bold text-slate-800">บันทึกการเทแยกน้ำ</h1>
+          <div className="w-12"></div>
+        </div>
 
+        {errorMsg && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl">
+            {errorMsg}
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-5">
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              1. ถ่ายรูปหลักฐานการเทน้ำออกจากภาชนะ
+            </label>
+            <div className="relative border-2 border-dashed border-emerald-300 bg-emerald-50/50 rounded-xl p-4 text-center hover:bg-emerald-50 transition">
+              {previewUrl ? (
+                <div className="space-y-3">
+                  <img
+                    src={previewUrl}
+                    alt="Preview"
+                    className="max-h-56 mx-auto rounded-lg object-cover shadow-sm"
+                  />
+                  <label className="inline-block px-4 py-1.5 bg-white border border-slate-300 rounded-lg text-xs font-medium text-slate-700 cursor-pointer shadow-sm">
+                    เปลี่ยนรูปภาพ
+                    <input
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+              ) : (
+                <label className="cursor-pointer block py-6">
+                  <div className="text-emerald-600 font-semibold mb-1">
+                    + แตะเพื่อเปิดกล้องถ่ายรูป หรือเลือกรูปภาพ
+                  </div>
+                  <p className="text-xs text-slate-500">รองรับไฟล์ JPG, PNG (ไม่เกิน 5MB)</p>
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleFileChange}
+                    className="hidden"
+                  />
+                </label>
+              )}
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              2. เลือกจุดเทแยกน้ำ
+            </label>
+            <select
+              value={locationId}
+              onChange={(e) => setLocationId(e.target.value)}
+              className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            >
+              {dropPoints.map((point) => (
+                <option key={point.id} value={point.id}>
+                  {point.name}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label className="block text-sm font-semibold text-slate-700 mb-2">
+              3. ปริมาณน้ำที่เทแยกโดยประมาณ
+            </label>
+            <div className="grid grid-cols-3 gap-2">
+              {[
+                { label: 'น้อย (~100 ml)', value: '100' },
+                { label: 'ปานกลาง (~250 ml)', value: '250' },
+                { label: 'มาก (~500 ml)', value: '500' },
+              ].map((option) => (
+                <button
+                  key={option.value}
+                  type="button"
+                  onClick={() => setEstimatedVolume(option.value)}
+                  className={`py-2.5 px-2 rounded-xl text-xs font-medium border transition ${
+                    estimatedVolume === option.value
+                      ? 'bg-emerald-600 text-white border-emerald-600 shadow-sm'
+                      : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                  }`}
+                >
+                  {option.label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="submit"
+            disabled={loading || !file}
+            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-bold rounded-xl shadow-md transition"
+          >
+            {loading ? 'กำลังบันทึกข้อมูล...' : 'ยืนยันการเทแยกน้ำ (+10 แต้ม)'}
+          </button>
+        </form>
+      </div>
+    </div>
+  );
 }
