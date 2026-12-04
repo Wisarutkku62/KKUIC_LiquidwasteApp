@@ -19,7 +19,6 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
-
   const switchMode = (newMode) => {
     setMode(newMode);
     setErrorMsg('');
