@@ -24,6 +24,8 @@ export default function DashboardPage() {
     { id: 2, name: 'จุดที่ 2: อาคารเรียนรวม (ชั้น 1)', liquid: 0, co2: 0, avgScore: 0, auditCount: 0 },
   ]);
 
+  const [topUsers, setTopUsers] = useState([]);
+  const [recentActivities, setRecentActivities] = useState([]);
   const [loading, setLoading] = useState(true);
   const [errorMsg, setErrorMsg] = useState('');
   const [isLive, setIsLive] = useState(false);
@@ -35,7 +37,8 @@ export default function DashboardPage() {
     try {
       const { data: auditsData, error: auditsError } = await supabase
         .from('watcher_audits')
-        .select('station_id, liquid_volume_liters, calculated_co2_saved, clean_pet_kg, clean_pp_kg, clean_aluminum_kg, cleanliness_score');
+        .select('id, station_id, liquid_volume_liters, calculated_co2_saved, clean_pet_kg, clean_pp_kg, clean_aluminum_kg, cleanliness_score, created_at')
+        .order('created_at', { ascending: false });
 
       if (auditsError) throw auditsError;
       const { count: logsCount, error: logsError } = await supabase
@@ -43,12 +46,19 @@ export default function DashboardPage() {
         .select('*', { count: 'exact', head: true });
 
       if (logsError) throw logsError;
-      const { count: usersCount, error: usersError } = await supabase
+      const { count: usersCount, error: usersCountError } = await supabase
         .from('users')
         .select('*', { count: 'exact', head: true });
 
-      if (usersError) throw usersError;
+      if (usersCountError) throw usersCountError;
 
+      const { data: leaderboardData, error: leaderboardError } = await supabase
+        .from('users')
+        .select('id, display_name, points, role')
+        .order('points', { ascending: false })
+        .limit(5);
+
+      if (leaderboardError) throw leaderboardError;
       const audits = auditsData || [];
       let sumLiquid = 0;
       let sumCo2 = 0;
@@ -125,6 +135,8 @@ export default function DashboardPage() {
         },
       ]);
 
+      setTopUsers(leaderboardData || []);
+      setRecentActivities(audits.slice(0, 5));
       setLastUpdated(new Date());
     } catch (err) {
       console.error('Error loading dashboard stats:', err?.message);
@@ -296,6 +308,7 @@ export default function DashboardPage() {
               </div>
             </div>
 
+            {/* วิเคราะห์สัดส่วนบรรจุภัณฑ์ และ เปรียบเทียบรายจุดคัดแยก */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 space-y-4">
                 <div>
