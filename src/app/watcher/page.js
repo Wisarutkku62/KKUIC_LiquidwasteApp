@@ -3,11 +3,11 @@
 import { useState, useMemo, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { useUser } from '@/context/UserContext';
+import { useAuth } from '@/context/AuthContext';
 
 export default function WatcherAuditPage() {
   const router = useRouter();
-  const { user } = useUser();
+  const { user, loading: authLoading } = useAuth();
   const [stationId, setStationId] = useState(1);
   const [liquidLiters, setLiquidLiters] = useState('');
   const [petKg, setPetKg] = useState('');
@@ -22,15 +22,17 @@ export default function WatcherAuditPage() {
   const stations = [
     { id: 1, name: 'จุดที่ 1: โรงอาหารกลาง (ฝั่งประตู 1)' },
     { id: 2, name: 'จุดที่ 2: อาคารเรียนรวม (ชั้น 1)' },
-    // { id: 3, name: 'จุดที่ 3: ลานกิจกรรมหน้าอาคารอำนวยการ' },
   ];
 
   const hasAccess = user?.role === 'watcher' || user?.role === 'admin';
+
   useEffect(() => {
-    if (hasAccess) {
+    if (!authLoading && !user) {
+      router.push('/login');
+    } else if (hasAccess) {
       fetchRecentAudits();
     }
-  }, [hasAccess]);
+  }, [authLoading, user, hasAccess]);
 
   const fetchRecentAudits = async () => {
     setLoadingAudits(true);
@@ -101,7 +103,15 @@ export default function WatcherAuditPage() {
     }
   };
 
-  if (user && !hasAccess) {
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 text-slate-500 text-sm">
+        กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...
+      </div>
+    );
+  }
+
+  if (!hasAccess) {
     return (
       <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
         <div className="max-w-sm w-full bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-100">
@@ -141,7 +151,7 @@ export default function WatcherAuditPage() {
 
           <h1 className="text-lg font-bold text-slate-800 mb-1">บันทึกผลตรวจจุดคัดแยก</h1>
           <p className="text-xs text-slate-500 mb-5">
-            ผู้ตรวจ: <span className="font-semibold text-slate-700">{user?.display_name || 'เจ้าหน้าที่'}</span>
+            ผู้ตรวจ: <span className="font-semibold text-slate-700">{user.display_name || 'เจ้าหน้าที่'}</span>
           </p>
 
           {errorMsg && (
