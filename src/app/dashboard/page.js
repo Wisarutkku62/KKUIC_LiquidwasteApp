@@ -134,7 +134,39 @@ export default function DashboardPage() {
     }
   }, []);
 
-  
+  useEffect(() => {
+    fetchSummaryStats();
+
+    const channel = supabase
+      .channel('dashboard-live-channel')
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'watcher_audits' },
+        () => fetchSummaryStats(true)
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'user_logs' },
+        () => fetchSummaryStats(true)
+      )
+      .on(
+        'postgres_changes',
+        { event: '*', schema: 'public', table: 'users' },
+        () => fetchSummaryStats(true)
+      )
+      .subscribe((status) => {
+        setIsLive(status === 'SUBSCRIBED');
+      });
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
+  }, [fetchSummaryStats]);
+
+  const getPercent = (val) => {
+    if (stats.totalCleanWasteKg <= 0) return 0;
+    return Math.round((val / stats.totalCleanWasteKg) * 100);
+  };
 
   return (
     <div className="min-h-screen bg-slate-900 text-white p-4 md:p-8 pb-20">
