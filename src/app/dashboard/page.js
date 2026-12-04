@@ -307,8 +307,6 @@ export default function DashboardPage() {
                 </p>
               </div>
             </div>
-
-            {/* วิเคราะห์สัดส่วนบรรจุภัณฑ์ และ เปรียบเทียบรายจุดคัดแยก */}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 space-y-4">
                 <div>
@@ -408,6 +406,112 @@ export default function DashboardPage() {
                     </div>
                   ))}
                 </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-100">
+                      อันดับผู้รักษ์โลกสูงสุด (Eco-Hero)
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      จัดอันดับจากแต้มสะสมการเทแยกน้ำ
+                    </p>
+                  </div>
+                  <span className="text-lg">🏆</span>
+                </div>
+
+                {topUsers.length === 0 ? (
+                  <p className="text-center py-6 text-xs text-slate-500">
+                    ยังไม่มีข้อมูลผู้ใช้งาน
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {topUsers.map((u, idx) => {
+                      const badgeColors = [
+                        'bg-amber-400 text-slate-900',
+                        'bg-slate-300 text-slate-900',
+                        'bg-amber-700 text-white',
+                        'bg-slate-700 text-slate-300',
+                        'bg-slate-700 text-slate-300',
+                      ];
+                      return (
+                        <div
+                          key={u.id}
+                          className="flex items-center justify-between bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 rounded-xl text-xs"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            <span
+                              className={`w-6 h-6 rounded-full flex items-center justify-center font-extrabold text-[11px] flex-shrink-0 ${badgeColors[idx]}`}
+                            >
+                              {idx + 1}
+                            </span>
+                            <span className="text-slate-200 font-semibold truncate">
+                              {u.display_name || 'ผู้ใช้งานทั่วไป'}
+                            </span>
+                          </div>
+                          <span className="font-extrabold text-emerald-400 flex-shrink-0 ml-2">
+                            {(u.points || 0).toLocaleString()} แต้ม
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+
+              <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 space-y-4">
+                <div className="flex items-center justify-between">
+                  <div>
+                    <h2 className="text-sm font-bold text-slate-100">
+                      ความเคลื่อนไหวล่าสุด (Live Feed)
+                    </h2>
+                    <p className="text-xs text-slate-400 mt-0.5">
+                      บันทึกการเข้าตรวจวัด 5 รายการล่าสุด
+                    </p>
+                  </div>
+                  <span className="text-xs text-emerald-400 font-semibold">● สด</span>
+                </div>
+
+                {recentActivities.length === 0 ? (
+                  <p className="text-center py-6 text-xs text-slate-500">
+                    ยังไม่มีรายการบันทึกผลตรวจ
+                  </p>
+                ) : (
+                  <div className="space-y-2.5">
+                    {recentActivities.map((act) => (
+                      <div
+                        key={act.id}
+                        className="flex items-center justify-between gap-2 bg-slate-900/80 border border-slate-800 px-3.5 py-2.5 rounded-xl text-xs"
+                      >
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2">
+                            <span className="px-2 py-0.5 bg-sky-500/20 text-sky-400 font-bold rounded text-[11px]">
+                              จุดที่ {act.station_id}
+                            </span>
+                            <span className="text-slate-200 font-medium truncate">
+                              แยกน้ำ {act.liquid_volume_liters} ลิตร • ลด {act.calculated_co2_saved} kg
+                            </span>
+                          </div>
+                          <p className="text-[11px] text-slate-500 mt-1">
+                            {new Date(act.created_at).toLocaleString('th-TH', {
+                              day: 'numeric',
+                              month: 'short',
+                              hour: '2-digit',
+                              minute: '2-digit',
+                            })}
+                          </p>
+                        </div>
+
+                        <span className="text-amber-400 font-bold flex-shrink-0">
+                          {act.cleanliness_score} ★
+                        </span>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
           </div>
