@@ -388,7 +388,6 @@ export default function DashboardPage() {
                           {st.avgScore} ★
                         </span>
                       </div>
-
                       <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-[11px]">
                         <div>
                           <span className="text-slate-500 block">น้ำที่แยกได้</span>
@@ -408,7 +407,6 @@ export default function DashboardPage() {
                 </div>
               </div>
             </div>
-
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
