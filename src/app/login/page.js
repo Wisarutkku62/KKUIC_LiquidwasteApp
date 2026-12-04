@@ -7,18 +7,19 @@ import { useAuth } from '@/context/AuthContext';
 export default function LoginPage() {
   const router = useRouter();
   const { login, register, resetPassword } = useAuth();
-  const [mode, setMode] = useState('login'); 
+  const [mode, setMode] = useState('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState('');
-  const [role, setRole] = useState('user'); 
+  const [role, setRole] = useState('user');
   const [passcode, setPasscode] = useState('');
   const [needStaffPasscode, setNeedStaffPasscode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
   const switchMode = (newMode) => {
     setMode(newMode);
     setErrorMsg('');
@@ -118,7 +119,6 @@ export default function LoginPage() {
   return (
     <div className="min-h-screen bg-gradient-to-b from-emerald-50 to-slate-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
-        {/* ส่วนหัว */}
         <div className="bg-emerald-600 p-6 text-center text-white">
           <div className="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
             💧
@@ -155,18 +155,18 @@ export default function LoginPage() {
             </button>
           </div>
         ) : (
-          <div className="px-6 pt-5 pb-2 flex items-center justify-between">
-            <div>
-              <h2 className="text-base font-extrabold text-slate-800">ตั้งรหัสผ่านใหม่</h2>
-              <p className="text-xs text-slate-500">ยืนยันข้อมูลบัญชีเพื่อเปลี่ยนรหัสผ่าน</p>
-            </div>
+          <div className="px-6 pt-5 pb-2">
             <button
               type="button"
               onClick={() => switchMode('login')}
-              className="text-xs font-bold text-emerald-600 hover:underline"
+              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline inline-flex items-center gap-1 mb-3"
             >
               &larr; กลับเข้าสู่ระบบ
             </button>
+            <h2 className="text-base font-extrabold text-slate-800">ตั้งรหัสผ่านใหม่</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              ยืนยันข้อมูลบัญชีเพื่อเปลี่ยนรหัสผ่าน
+            </p>
           </div>
         )}
 
@@ -215,20 +215,9 @@ export default function LoginPage() {
           )}
 
           <div>
-            <div className="flex items-center justify-between mb-1.5">
-              <label className="block text-xs font-bold text-slate-700">
-                {mode === 'forgot' ? 'รหัสผ่านใหม่ (New Password)' : 'รหัสผ่าน (Password)'}
-              </label>
-              {mode === 'login' && (
-                <button
-                  type="button"
-                  onClick={() => switchMode('forgot')}
-                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:underline"
-                >
-                  ลืมรหัสผ่าน?
-                </button>
-              )}
-            </div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              {mode === 'forgot' ? 'รหัสผ่านใหม่ (New Password)' : 'รหัสผ่าน (Password)'}
+            </label>
             <div className="relative">
               <input
                 type={showPassword ? 'text' : 'password'}
@@ -249,6 +238,18 @@ export default function LoginPage() {
                 {showPassword ? 'ซ่อน' : 'แสดง'}
               </button>
             </div>
+
+            {mode === 'login' && (
+              <div className="flex justify-end mt-1.5">
+                <button
+                  type="button"
+                  onClick={() => switchMode('forgot')}
+                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:underline"
+                >
+                  ลืมรหัสผ่าน?
+                </button>
+              </div>
+            )}
           </div>
 
           {(mode === 'register' || mode === 'forgot') && (
