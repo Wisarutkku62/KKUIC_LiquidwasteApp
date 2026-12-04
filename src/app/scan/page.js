@@ -1,129 +1,142 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { useUser } from '@/context/UserContext';
-// import { calculateEcoRank } from '@/lib/gamification';
+import { useAuth } from '@/context/AuthContext';
 
 export default function ScanPage() {
-    const router = useRouter();
-    const { user, refreshUser } = useUser();
+  const router = useRouter();
+  const { user, loading: authLoading, refreshUser } = useAuth();
+  const [file, setFile] = useState(null);
+  const [previewUrl, setPreviewUrl] = useState(null);
+  const [locationId, setLocationId] = useState('point-1');
+  const [estimatedVolume, setEstimatedVolume] = useState('250');
+  const [loading, setLoading] = useState(false);
+  const [errorMsg, setErrorMsg] = useState('');
+  const dropPoints = [
+    { id: 'point-1', name: 'จุดที่ 1: โรงอาหารกลาง (ฝั่งประตู 1)' },
+    { id: 'point-2', name: 'จุดที่ 2: อาคารเรียนรวม (ชั้น 1)' },
+    { id: 'point-3', name: 'จุดที่ 3: ลานกิจกรรมหน้าอาคารอำนวยการ' },
+  ];
 
-    const [file, setFile] = useState(null);
-    const [previewUrl, setPreviewUrl] = useState(null);
-    const [locationId, setLocationId] = useState('point-1');
-    const [estimatedVolume, setEstimatedVolume] = useState('250');
-    const [loading, setLoading] = useState(false);
-    const [errorMsg, setErrorMsg] = useState('');
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push('/login');
+    }
+  }, [authLoading, user]);
 
-    const dropPoints = [
-        { id: 'point-1', name: 'Point 1' },
-        { id: 'point-2', name: 'Point 2' },
-        { id: 'point-3', name: 'Point 3' },
-    ];
-    const handleFileChange = (e) => {
-        const selectedFile = e.target.files[0];
-        if (!selectedFile) return;
-        if (selectedFile.size > 5 * 1024 * 1024) {
-            setErrorMsg('File size exceeds 5MB limit.');
-            return;
-        }
-        setErrorMsg('');
-        setFile(selectedFile);
-        setPreviewUrl(URL.createObjectURL(selectedFile));
-    };
+  const handleFileChange = (e) => {
+    const selectedFile = e.target.files[0];
+    if (!selectedFile) return;
+    if (selectedFile.size > 5 * 1024 * 1024) {
+      setErrorMsg('ขนาดไฟล์รูปภาพต้องไม่เกิน 5MB');
+      return;
+    }
+    setErrorMsg('');
+    setFile(selectedFile);
+    setPreviewUrl(URL.createObjectURL(selectedFile));
+  };
 
-    const calculateNewStreak = (lastLogDate, currentStreak) => {
-        if (!lastLogDate) return 1;
+  const calculateNewStreak = (lastActivityDate, currentStreak) => {
+    if (!lastActivityDate) return 1;
 
-        const today = new Date();
-        today.setHours(0, 0, 0, 0);
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
 
-        const lastDate = new Date(lastLogDate);
-        lastDate.setHours(0, 0, 0, 0);
+    const lastDate = new Date(lastActivityDate);
+    lastDate.setHours(0, 0, 0, 0);
 
-        const diffTime = today - lastDate;
-        const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
+    const diffTime = today - lastDate;
+    const diffDays = Math.floor(diffTime / (1000 * 60 * 60 * 24));
 
-        if (diffDays === 0) {
-            return currentStreak || 1;
-        } else if (diffDays === 1) {
-            return (currentStreak || 0) + 1;
-        } else {
-            return 1;
-        }
-    };
+    if (diffDays === 0) {
+      return currentStreak || 1;
+    } else if (diffDays === 1) {
+      return (currentStreak || 0) + 1;
+    } else {
+      return 1;
+    }
+  };
 
-    const handleSubmit = async (e) => {
-        e.preventDefault();
-        if (!user) {
-            setErrorMsg('ไม่พบข้อมูลผู้ใช้งาน กรุณาล็อกอินใหม่');
-            return;
-        }
-        if (!file) {
-            setErrorMsg('กรุณาถ่ายรูปหรืออัปโหลดหลักฐานการเทแยกน้ำ');
-            return;
-        }
-        setLoading(true);
-        setErrorMsg('');
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    if (!user) {
+      setErrorMsg('ไม่พบข้อมูลผู้ใช้งาน กรุณาล็อกอินใหม่');
+      return;
+    }
+    if (!file) {
+      setErrorMsg('กรุณาถ่ายรูปหรืออัปโหลดหลักฐานการเทแยกน้ำ');
+      return;
+    }
 
-        try {
-            const fileExt = file.name.split('.').pop();
-            const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+    setLoading(true);
+    setErrorMsg('');
 
-            const { error: uploadError } = await supabase.storage
-                .from('waste-logs')
-                .upload(fileName, file);
+    try {
+      const fileExt = file.name.split('.').pop();
+      const fileName = `${user.id}/${Date.now()}.${fileExt}`;
+      const { error: uploadError } = await supabase.storage
+        .from('waste-logs')
+        .upload(fileName, file);
 
-            if (uploadError) throw uploadError;
-            const { data: publicUrlData } = supabase.storage
-                .from('waste-logs')
-                .getPublicUrl(fileName);
+      if (uploadError) throw uploadError;
+      const { data: publicUrlData } = supabase.storage
+        .from('waste-logs')
+        .getPublicUrl(fileName);
 
-            const imageUrl = publicUrlData.publicUrl;
-            const basePoints = 10;
-            const newStreak = calculateNewStreak(user.last_log_at, user.streak_count);
-            const streakBonus = newStreak >= 3 ? 5 : 0;
-            const earnedPoints = basePoints + streakBonus;
+      const imageUrl = publicUrlData.publicUrl;
+      const basePoints = 10;
+      const newStreak = calculateNewStreak(user.last_activity_date, user.current_streak);
+      const streakBonus = newStreak >= 3 ? 5 : 0;
+      const earnedPoints = basePoints + streakBonus;
+      const updatedTotalPoints = (user.total_points || 0) + earnedPoints;
+      const updatedLifetimePoints = (user.lifetime_points || 0) + earnedPoints;
+      const todayStr = new Date().toISOString().split('T')[0];
+      const { error: logError } = await supabase.from('user_logs').insert([
+        {
+          user_id: user.id,
+          location_id: locationId,
+          image_url: imageUrl,
+          volume_ml: parseInt(estimatedVolume, 10),
+          points_earned: earnedPoints,
+        },
+      ]);
 
-            const updatedTotalPoints = (user.points || 0) + earnedPoints;
-            const newRank = user.eco_rank;
+      if (logError) throw logError;
 
-            const { error: logError } = await supabase.from('user_logs').insert([
-                {
-                    user_id: user.id,
-                    location_id: locationId,
-                    image_url: imageUrl,
-                    volume_ml: parseInt(estimatedVolume, 10),
-                    points_earned: earnedPoints,
-                },
-            ]);
+      const { error: updateUserError } = await supabase
+        .from('users')
+        .update({
+          total_points: updatedTotalPoints,
+          lifetime_points: updatedLifetimePoints,
+          current_streak: newStreak,
+          last_activity_date: todayStr,
+        })
+        .eq('id', user.id);
 
-            if (logError) throw logError;
+      if (updateUserError) throw updateUserError;
 
-            const { error: updateUserError } = await supabase
-                .from('users')
-                .update({
-                    points: updatedTotalPoints,
-                    streak_count: newStreak,
-                    eco_rank: newRank,
-                    last_log_at: new Date().toISOString(),
-                })
-                .eq('id', user.id);
+      if (refreshUser) await refreshUser();
+      alert(`บันทึกสำเร็จ! คุณได้รับ +${earnedPoints} แต้ม (ทำต่อเนื่อง: ${newStreak} วัน)`);
+      router.push('/');
+    } catch (err) {
+      console.error('Error submitting waste log:', err);
+      setErrorMsg(err.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่');
+    } finally {
+      setLoading(false);
+    }
+  };
 
-            if (updateUserError) throw updateUserError;
-            if (refreshUser) await refreshUser();
-            alert(`บันทึกสำเร็จ! คุณได้รับ +${earnedPoints} แต้ม (Streak ปัจจุบัน: ${newStreak} วัน)`);
-            router.push('/');
-        } catch (err) {
-            console.error('Error submitting waste log:', err);
-            setErrorMsg(err.message || 'เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่');
-        } finally {
-            setLoading(false);
-        }
-    };
+  if (authLoading || !user) {
     return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 text-slate-500 text-sm">
+        กำลังตรวจสอบข้อมูลผู้ใช้งาน...
+      </div>
+    );
+  }
+
+  return (
     <div className="min-h-screen bg-slate-50 p-4 pb-20">
       <div className="max-w-md mx-auto bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
         <div className="flex items-center justify-between mb-6">

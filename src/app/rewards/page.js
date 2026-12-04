@@ -3,11 +3,12 @@
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
-import { useUser } from '@/context/UserContext';
+import { useAuth } from '@/context/AuthContext';
+import { getRankInfo } from '@/lib/gamification';
 
 export default function RewardsPage() {
   const router = useRouter();
-  const { user, refreshUser } = useUser();
+  const { user, loading: authLoading, refreshUser } = useAuth();
   const [rewards, setRewards] = useState([]);
   const [redemptions, setRedemptions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -17,8 +18,12 @@ export default function RewardsPage() {
   const currentUserId = user?.line_user_id || user?.id;
 
   useEffect(() => {
-    fetchRewardsAndHistory();
-  }, [user]);
+    if (!authLoading && !user) {
+      router.push('/login');
+    } else if (user) {
+      fetchRewardsAndHistory();
+    }
+  }, [authLoading, user?.id]);
 
   const fetchRewardsAndHistory = async () => {
     setLoading(true);
@@ -68,7 +73,7 @@ export default function RewardsPage() {
       return;
     }
 
-    const currentPoints = user.points || 0;
+    const currentPoints = user.total_points || 0;
     if (currentPoints < reward.points_required) {
       alert('คะแนนสะสมของคุณไม่เพียงพอสำหรับการแลกของรางวัลนี้');
       return;
@@ -90,6 +95,7 @@ export default function RewardsPage() {
     try {
       const remainingPoints = currentPoints - reward.points_required;
       const newRedeemCode = generateRedeemCode();
+
       const { error: redeemError } = await supabase.from('redemptions').insert([
         {
           line_user_id: currentUserId,
@@ -101,12 +107,14 @@ export default function RewardsPage() {
       ]);
 
       if (redeemError) throw redeemError;
+
       const { error: updateUserError } = await supabase
         .from('users')
-        .update({ points: remainingPoints })
+        .update({ total_points: remainingPoints })
         .eq('id', user.id);
 
       if (updateUserError) throw updateUserError;
+
       if (reward.stock !== null && reward.stock !== undefined) {
         const { error: updateStockError } = await supabase
           .from('rewards')
@@ -129,6 +137,16 @@ export default function RewardsPage() {
     }
   };
 
+  if (authLoading || !user) {
+    return (
+      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 text-slate-500 text-sm">
+        กำลังตรวจสอบข้อมูลผู้ใช้งาน...
+      </div>
+    );
+  }
+
+  const { currentRank } = getRankInfo(user.lifetime_points || 0);
+
   return (
     <div className="min-h-screen bg-slate-50 p-4 pb-20">
       <div className="max-w-md mx-auto">
@@ -148,14 +166,14 @@ export default function RewardsPage() {
 
           <div className="flex items-end justify-between">
             <div>
-              <p className="text-emerald-100 text-xs mb-1">คะแนนสะสมของคุณ</p>
+              <p className="text-emerald-100 text-xs mb-1">คะแนนสะสมของคุณ ({user.display_name})</p>
               <h1 className="text-3xl font-extrabold">
-                {user?.points?.toLocaleString() || 0}{' '}
+                {(user.total_points || 0).toLocaleString()}{' '}
                 <span className="text-sm font-normal">แต้ม</span>
               </h1>
             </div>
             <div className="text-right text-xs text-emerald-100">
-              ระดับ: <span className="font-bold text-white">{user?.eco_rank || 'Seedling'}</span>
+              ระดับ: <span className="font-bold text-white">{currentRank.name}</span>
             </div>
           </div>
         </div>
@@ -203,7 +221,7 @@ export default function RewardsPage() {
               </div>
             ) : (
               rewards.map((reward) => {
-                const canAfford = (user?.points || 0) >= reward.points_required;
+                const canAfford = (user.total_points || 0) >= reward.points_required;
                 const isOutOfStock = reward.stock !== null && reward.stock <= 0;
 
                 return (
@@ -271,7 +289,6 @@ export default function RewardsPage() {
             )}
           </div>
         ) : (
-
           <div className="space-y-3">
             {redemptions.length === 0 ? (
               <div className="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-100">
