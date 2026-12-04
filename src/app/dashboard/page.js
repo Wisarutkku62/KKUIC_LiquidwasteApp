@@ -1,29 +1,29 @@
-'use.client';
+'use client';
 
 import { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 
 export default function DashboardPage() {
-    const router = useRouter();
+  const router = useRouter();
 
-    const [stats, setStats] = useState({
-        totalLiquidLiters: 0,
-        totalCo2Saved: 0,
-        totalCleanWasteKg: 0,
-        totalLogsCount: 0,
-        totalUsersCount: 0,
-        avgCleanliness: 0,
-    });
+  const [stats, setStats] = useState({
+    totalLiquidLiters: 0,
+    totalCo2Saved: 0,
+    totalCleanWasteKg: 0,
+    totalLogsCount: 0,
+    totalUsersCount: 0,
+    avgCleanliness: 0,
+  });
 
-    const [loading, setloading] = useState(true);
-    const [error, setError] = useState(null);
+  const [loading, setLoading] = useState(true);
+  const [errorMsg, setErrorMsg] = useState('');
 
-    useEffect(() => {
-        fetchSummaryStats();
-}, []);
+  useEffect(() => {
+    fetchSummaryStats();
+  }, []);
 
-const fetchSummaryStats = async () => {
+  const fetchSummaryStats = async () => {
     setLoading(true);
     setErrorMsg('');
     try {
@@ -60,13 +60,13 @@ const fetchSummaryStats = async () => {
           (parseFloat(item.clean_pp_kg) || 0) +
           (parseFloat(item.clean_aluminum_kg) || 0);
 
-          if (item.cleanliness_score) {
-            sumScore += parseInt(item.cleanliness_score, 10);
-            scoreCount += 1;
-          }
-        });
+        if (item.cleanliness_score) {
+          sumScore += parseInt(item.cleanliness_score, 10);
+          scoreCount += 1;
+        }
+      });
 
-        setStats({
+      setStats({
         totalLiquidLiters: Number(sumLiquid.toFixed(2)),
         totalCo2Saved: Number(sumCo2.toFixed(2)),
         totalCleanWasteKg: Number(sumWasteKg.toFixed(2)),
@@ -81,11 +81,10 @@ const fetchSummaryStats = async () => {
       setLoading(false);
     }
   };
-  
+
   return (
     <div className="min-h-screen bg-slate-900 text-white p-4 md:p-8 pb-20">
       <div className="max-w-4xl mx-auto space-y-6">
-        {/* Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
           <div>
             <button
@@ -124,7 +123,6 @@ const fetchSummaryStats = async () => {
           </div>
         ) : (
           <div className="space-y-4">
-            {/* การ์ด KPI หลัก 3 ใบ */}
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
               <div className="bg-gradient-to-br from-sky-600 to-blue-700 rounded-2xl p-5 shadow-lg">
                 <p className="text-sky-100 text-xs font-semibold uppercase tracking-wider">
@@ -172,7 +170,6 @@ const fetchSummaryStats = async () => {
               </div>
             </div>
 
-            {/* การ์ดสถิติย่อย 3 ใบ */}
             <div className="grid grid-cols-3 gap-3 md:gap-4">
               <div className="bg-slate-800/70 border border-slate-700/80 rounded-2xl p-4 text-center">
                 <p className="text-xs text-slate-400">จำนวนครั้งที่เทแยกน้ำ</p>
