@@ -236,7 +236,7 @@ export default function DashboardPage() {
         ) : (
           <div className="space-y-6">
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <div className="bg-gradient-to-br from-sky-600 to-blue-700 rounded-2xl p-5 shadow-lg">
+              <div className="bg-linear-to-br from-sky-600 to-blue-700 rounded-2xl p-5 shadow-lg">
                 <p className="text-sky-100 text-xs font-semibold uppercase tracking-wider">
                   ปริมาณน้ำที่แยกออกจากขยะ
                 </p>
@@ -251,7 +251,7 @@ export default function DashboardPage() {
                 </p>
               </div>
 
-              <div className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 shadow-lg">
+              <div className="bg-linear-to-br from-emerald-600 to-teal-700 rounded-2xl p-5 shadow-lg">
                 <p className="text-emerald-100 text-xs font-semibold uppercase tracking-wider">
                   ลดการปล่อยก๊าซเรือนกระจก
                 </p>
@@ -266,7 +266,7 @@ export default function DashboardPage() {
                 </p>
               </div>
 
-              <div className="bg-gradient-to-br from-amber-500 to-orange-600 rounded-2xl p-5 shadow-lg">
+              <div className="bg-linear-to-br from-amber-500 to-orange-600 rounded-2xl p-5 shadow-lg">
                 <p className="text-amber-100 text-xs font-semibold uppercase tracking-wider">
                   บรรจุภัณฑ์สะอาดพร้อมรีไซเคิล
                 </p>
@@ -443,7 +443,7 @@ export default function DashboardPage() {
                         >
                           <div className="flex items-center gap-3 min-w-0">
                             <span
-                              className={`w-6 h-6 rounded-full flex items-center justify-center font-extrabold text-[11px] flex-shrink-0 ${badgeColors[idx]}`}
+                              className={`w-6 h-6 rounded-full flex items-center justify-center font-extrabold text-[11px] shrink-0 ${badgeColors[idx]}`}
                             >
                               {idx + 1}
                             </span>
@@ -451,7 +451,7 @@ export default function DashboardPage() {
                               {u.display_name || 'ผู้ใช้งานทั่วไป'}
                             </span>
                           </div>
-                          <span className="font-extrabold text-emerald-400 flex-shrink-0 ml-2">
+                          <span className="font-extrabold text-emerald-400 shrink-0 ml-2">
                             {(u.lifetime_points || 0).toLocaleString()} แต้ม
                           </span>
                         </div>
@@ -503,7 +503,7 @@ export default function DashboardPage() {
                           </p>
                         </div>
 
-                        <span className="text-amber-400 font-bold flex-shrink-0">
+                        <span className="text-amber-400 font-bold shrink-0">
                           {act.cleanliness_score} ★
                         </span>
                       </div>

@@ -327,7 +327,7 @@ export default function WatcherAuditPage() {
                           })}
                         </p>
                       </div>
-                      <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[11px] font-bold flex-shrink-0">
+                      <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[11px] font-bold shrink-0">
                         {audit.cleanliness_score} ★
                       </span>
                     </div>

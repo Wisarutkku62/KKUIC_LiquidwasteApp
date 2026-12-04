@@ -150,7 +150,7 @@ export default function RewardsPage() {
   return (
     <div className="min-h-screen bg-slate-50 p-4 pb-20">
       <div className="max-w-md mx-auto">
-        <div className="bg-gradient-to-r from-emerald-600 to-teal-600 rounded-2xl p-5 text-white shadow-md mb-5">
+        <div className="bg-linear-to-r from-emerald-600 to-teal-600 rounded-2xl p-5 text-white shadow-md mb-5">
           <div className="flex items-center justify-between mb-4">
             <button
               type="button"
@@ -229,7 +229,7 @@ export default function RewardsPage() {
                     key={reward.id}
                     className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex gap-4 items-center"
                   >
-                    <div className="w-20 h-20 rounded-xl bg-emerald-50 flex-shrink-0 overflow-hidden flex items-center justify-center border border-emerald-100">
+                    <div className="w-20 h-20 rounded-xl bg-emerald-50 shrink-0 overflow-hidden flex items-center justify-center border border-emerald-100">
                       {reward.image_url ? (
                         <img
                           src={reward.image_url}
@@ -247,7 +247,7 @@ export default function RewardsPage() {
                           {reward.title}
                         </h3>
                         {reward.stock !== null && (
-                          <span className="text-[11px] text-slate-400 flex-shrink-0">
+                          <span className="text-[11px] text-slate-400 shrink-0">
                             เหลือ {reward.stock} ชิ้น
                           </span>
                         )}
