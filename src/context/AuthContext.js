@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
     initAuth();
   }, []);
 
-  const login = async (username) => {
+    const login = async (username, password) => {
     const cleanId = username.trim().toLowerCase();
     const { data, error } = await supabase
       .from('users')
@@ -50,13 +50,22 @@ export function AuthProvider({ children }) {
       throw new Error('ไม่พบบัญชีผู้ใช้งานนี้ กรุณาตรวจสอบรหัสหรือสมัครสมาชิกใหม่');
     }
 
+    if (data.password && data.password !== password) {
+      throw new Error('รหัสผ่านไม่ถูกต้อง กรุณาลองใหม่อีกครั้ง');
+    }
+
     setUser(data);
     localStorage.setItem('waste_liquid_user_id', data.id);
     return data;
   };
 
-    const register = async ({ username, displayName, role, passcode }) => {
+  const register = async ({ username, password, displayName, role, passcode }) => {
     const cleanId = username.trim().toLowerCase();
+
+    if (!password || password.length < 4) {
+      throw new Error('กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร');
+    }
+
     if (role === 'watcher' && passcode !== 'WATCHER2026') {
       throw new Error('รหัสยืนยันตำแหน่ง "ผู้ตรวจจุด (Watcher)" ไม่ถูกต้อง');
     }
@@ -79,6 +88,7 @@ export function AuthProvider({ children }) {
       .insert([
         {
           line_user_id: cleanId,
+          password: password,
           display_name: displayName.trim(),
           role: role,
           total_points: 0,
@@ -92,8 +102,6 @@ export function AuthProvider({ children }) {
       throw new Error(`สมัครสมาชิกไม่สำเร็จ: ${insertError.message}`);
     }
 
-    setUser(newUser);
-    localStorage.setItem('waste_liquid_user_id', newUser.id);
     return newUser;
   };
   const refreshUser = async () => {
