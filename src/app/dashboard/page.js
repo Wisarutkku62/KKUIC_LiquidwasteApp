@@ -23,7 +23,6 @@ export default function DashboardPage() {
     { id: 1, name: 'จุดที่ 1: โรงอาหารกลาง (ฝั่งประตู 1)', liquid: 0, co2: 0, avgScore: 0, auditCount: 0 },
     { id: 2, name: 'จุดที่ 2: อาคารเรียนรวม (ชั้น 1)', liquid: 0, co2: 0, avgScore: 0, auditCount: 0 },
   ]);
-
   const [topUsers, setTopUsers] = useState([]);
   const [recentActivities, setRecentActivities] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -54,8 +53,8 @@ export default function DashboardPage() {
 
       const { data: leaderboardData, error: leaderboardError } = await supabase
         .from('users')
-        .select('id, display_name, points, role')
-        .order('points', { ascending: false })
+        .select('id, display_name, lifetime_points, role')
+        .order('lifetime_points', { ascending: false })
         .limit(5);
 
       if (leaderboardError) throw leaderboardError;
@@ -307,6 +306,7 @@ export default function DashboardPage() {
                 </p>
               </div>
             </div>
+
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 space-y-4">
                 <div>
@@ -388,6 +388,7 @@ export default function DashboardPage() {
                           {st.avgScore} ★
                         </span>
                       </div>
+
                       <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-800 text-[11px]">
                         <div>
                           <span className="text-slate-500 block">น้ำที่แยกได้</span>
@@ -415,7 +416,7 @@ export default function DashboardPage() {
                       อันดับผู้รักษ์โลกสูงสุด (Eco-Hero)
                     </h2>
                     <p className="text-xs text-slate-400 mt-0.5">
-                      จัดอันดับจากแต้มสะสมการเทแยกน้ำ
+                      จัดอันดับจากแต้มสะสมตลอดโครงการ
                     </p>
                   </div>
                   <span className="text-lg">🏆</span>
@@ -451,7 +452,7 @@ export default function DashboardPage() {
                             </span>
                           </div>
                           <span className="font-extrabold text-emerald-400 flex-shrink-0 ml-2">
-                            {(u.points || 0).toLocaleString()} แต้ม
+                            {(u.lifetime_points || 0).toLocaleString()} แต้ม
                           </span>
                         </div>
                       );
@@ -459,7 +460,6 @@ export default function DashboardPage() {
                   </div>
                 )}
               </div>
-
               <div className="bg-slate-800/60 border border-slate-700/80 rounded-2xl p-5 space-y-4">
                 <div className="flex items-center justify-between">
                   <div>
