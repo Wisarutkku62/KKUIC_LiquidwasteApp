@@ -40,6 +40,7 @@ export function AuthProvider({ children }) {
 
     const login = async (username, password) => {
     const cleanId = username.trim().toLowerCase();
+
     const { data, error } = await supabase
       .from('users')
       .select('*')
@@ -59,7 +60,7 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-  const register = async ({ username, password, displayName, role, passcode }) => {
+    const register = async ({ username, password, displayName, role, passcode }) => {
     const cleanId = username.trim().toLowerCase();
 
     if (!password || password.length < 4) {
@@ -104,6 +105,50 @@ export function AuthProvider({ children }) {
 
     return newUser;
   };
+
+    const resetPassword = async ({ username, displayName, newPassword, passcode }) => {
+    const cleanId = username.trim().toLowerCase();
+
+    if (!newPassword || newPassword.length < 4) {
+      throw new Error('กรุณาตั้งรหัสผ่านใหม่อย่างน้อย 4 ตัวอักษร');
+    }
+
+    const { data: existingUser, error: fetchError } = await supabase
+      .from('users')
+      .select('*')
+      .eq('line_user_id', cleanId)
+      .maybeSingle();
+
+    if (fetchError || !existingUser) {
+      throw new Error('ไม่พบรหัสนักศึกษา / ชื่อผู้ใช้งานนี้ในระบบ');
+    }
+
+    if (
+      (existingUser.display_name || '').trim().toLowerCase() !==
+      displayName.trim().toLowerCase()
+    ) {
+      throw new Error('ชื่อ-นามสกุลไม่ตรงกับข้อมูลที่ลงทะเบียนไว้');
+    }
+
+    if (existingUser.role === 'watcher' && passcode !== 'WATCHER2026') {
+      throw new Error('บัญชีนี้เป็นตำแหน่งผู้ตรวจจุด กรุณากรอกรหัสยืนยันตำแหน่งให้ถูกต้อง');
+    }
+    if (existingUser.role === 'admin' && passcode !== 'ADMIN2026') {
+      throw new Error('บัญชีนี้เป็นตำแหน่งแอดมิน กรุณากรอกรหัสยืนยันตำแหน่งให้ถูกต้อง');
+    }
+
+    const { error: updateError } = await supabase
+      .from('users')
+      .update({ password: newPassword })
+      .eq('id', existingUser.id);
+
+    if (updateError) {
+      throw new Error(`เปลี่ยนรหัสผ่านไม่สำเร็จ: ${updateError.message}`);
+    }
+
+    return true;
+  };
+
   const refreshUser = async () => {
     if (!user?.id) return;
     const { data } = await supabase
@@ -113,6 +158,7 @@ export function AuthProvider({ children }) {
       .single();
     if (data) setUser(data);
   };
+
   const logout = () => {
     setUser(null);
     localStorage.removeItem('waste_liquid_user_id');
@@ -120,7 +166,9 @@ export function AuthProvider({ children }) {
   };
 
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout, refreshUser }}>
+    <AuthContext.Provider
+      value={{ user, loading, login, register, resetPassword, logout, refreshUser }}
+    >
       {children}
     </AuthContext.Provider>
   );
