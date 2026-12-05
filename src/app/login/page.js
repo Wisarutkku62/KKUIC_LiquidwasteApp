@@ -19,6 +19,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [successMsg, setSuccessMsg] = useState('');
+
   const switchMode = (newMode) => {
     setMode(newMode);
     setErrorMsg('');
@@ -115,6 +116,9 @@ export default function LoginPage() {
     }
   };
 
+  const inputClass =
+    'w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium placeholder:text-slate-400 placeholder:font-normal text-base sm:text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20';
+
   return (
     <div className="min-h-screen bg-linear-to-b from-emerald-50 to-slate-100 flex items-center justify-center p-4">
       <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
@@ -191,8 +195,8 @@ export default function LoginPage() {
               type="text"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
-              placeholder="เช่น 663020123-4 หรือ admin01"
-              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              placeholder="เช่น 663020123-4 หรือ watcher01"
+              className={inputClass}
             />
           </div>
 
@@ -208,7 +212,7 @@ export default function LoginPage() {
                 value={displayName}
                 onChange={(e) => setDisplayName(e.target.value)}
                 placeholder="เช่น สมชาย ใจดี"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className={inputClass}
               />
             </div>
           )}
@@ -227,12 +231,12 @@ export default function LoginPage() {
                     ? 'กรอกรหัสผ่านของคุณ'
                     : 'ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร'
                 }
-                className="w-full px-4 py-3 pr-16 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className={`${inputClass} pr-16`}
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-slate-400 hover:text-slate-600"
+                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-slate-700"
               >
                 {showPassword ? 'ซ่อน' : 'แสดง'}
               </button>
@@ -261,7 +265,7 @@ export default function LoginPage() {
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="กรอกรหัสผ่านอีกครั้ง"
-                className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className={inputClass}
               />
             </div>
           )}
@@ -306,7 +310,7 @@ export default function LoginPage() {
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
                 placeholder="กรอกรหัสยืนยันสิทธิ์จากทีมงาน"
-                className="w-full px-3.5 py-2.5 bg-white rounded-lg border border-amber-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
+                className="w-full px-3.5 py-2.5 bg-white text-slate-900 font-medium placeholder:text-slate-400 rounded-lg border border-amber-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
               />
               <p className="text-[11px] text-amber-700">
                 * สำหรับทดสอบ: ผู้ตรวจใช้ <code className="font-bold">WATCHER2026</code> / แอดมินใช้{' '}
