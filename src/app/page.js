@@ -215,7 +215,7 @@ export default function HomePage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <Link
             href="/scan"
-            className="group flex min-h-32 items-center justify-between gap-4 rounded-3xl bg-emerald-700 p-5 text-white shadow-sm shadow-emerald-900/10 transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:col-span-2 sm:p-6"
+            className="group flex min-h-32 items-center justify-between gap-4 rounded-3xl bg-emerald-700 p-5 text-white shadow-sm shadow-emerald-900/10 transition-colors hover:bg-emerald-800 active:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:col-span-2 sm:p-6"
           >
             <div className="flex min-w-0 items-center gap-4">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-white">
@@ -229,14 +229,14 @@ export default function HomePage() {
               </div>
             </div>
             <ArrowRight
-              className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1"
+              className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </Link>
 
           <Link
             href="/rewards"
-            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-amber-300 hover:bg-amber-50/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 sm:p-5"
+            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-amber-300 hover:bg-amber-50/50 active:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 sm:p-5"
           >
             <div className="flex min-w-0 items-center gap-3.5">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-amber-800">
@@ -250,7 +250,7 @@ export default function HomePage() {
               </div>
             </div>
             <ArrowRight
-              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-amber-700"
+              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-amber-700 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </Link>
@@ -258,7 +258,7 @@ export default function HomePage() {
           {(user.role === 'watcher' || user.role === 'admin') && (
             <Link
               href="/watcher"
-              className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-sky-200 bg-sky-50 p-4 transition-colors hover:border-sky-300 hover:bg-sky-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:p-5"
+              className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-sky-200 bg-sky-50 p-4 transition-colors hover:border-sky-300 hover:bg-sky-100/70 active:bg-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:p-5"
             >
               <div className="flex min-w-0 items-center gap-3.5">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-700 text-white">
@@ -272,7 +272,7 @@ export default function HomePage() {
                 </div>
               </div>
               <ArrowRight
-                className="h-5 w-5 shrink-0 text-sky-700 transition-transform group-hover:translate-x-1"
+                className="h-5 w-5 shrink-0 text-sky-700 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
                 aria-hidden="true"
               />
             </Link>
@@ -280,7 +280,7 @@ export default function HomePage() {
 
           <Link
             href="/dashboard"
-            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-teal-300 hover:bg-teal-50/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:p-5"
+            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-teal-300 hover:bg-teal-50/50 active:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:p-5"
           >
             <div className="flex min-w-0 items-center gap-3.5">
               <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-100 text-teal-800">
@@ -294,7 +294,7 @@ export default function HomePage() {
               </div>
             </div>
             <ArrowRight
-              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-teal-700"
+              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-teal-700 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </Link>
