@@ -167,7 +167,7 @@ export default function WatcherAuditPage() {
   return (
     <main className="min-h-dvh bg-slate-50 px-4 pb-12 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-6xl pt-4 sm:pt-8">
-        <header className="relative overflow-hidden rounded-b-[2rem] bg-linear-to-br from-sky-900 via-sky-800 to-cyan-700 px-5 py-6 text-white shadow-xl shadow-sky-950/10 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
+        <header className="relative overflow-hidden rounded-b-4xl bg-linear-to-br from-sky-900 via-sky-800 to-cyan-700 px-5 py-6 text-white shadow-xl shadow-sky-950/10 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border border-white/10" />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <button

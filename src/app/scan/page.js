@@ -170,7 +170,7 @@ export default function ScanPage() {
       <div className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-teal-100/70 blur-3xl" />
 
       <div className="relative mx-auto max-w-5xl pt-4 sm:pt-8">
-        <header className="relative overflow-hidden rounded-b-[2rem] bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 px-5 py-6 text-white shadow-xl shadow-emerald-950/10 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
+        <header className="relative overflow-hidden rounded-b-4xl bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 px-5 py-6 text-white shadow-xl shadow-emerald-950/10 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-white/10" />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <button
@@ -266,7 +266,7 @@ export default function ScanPage() {
 
               {previewUrl ? (
                 <div className="space-y-4">
-                  <div className="relative aspect-[4/3] overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
+                  <div className="relative aspect-4/3 overflow-hidden rounded-2xl border border-slate-200 bg-slate-100">
                     <Image
                       src={previewUrl}
                       alt="ตัวอย่างรูปหลักฐานการเทแยกน้ำ"

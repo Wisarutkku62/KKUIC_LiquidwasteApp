@@ -176,7 +176,7 @@ export default function RewardsPage() {
       <div className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-teal-100/70 blur-3xl" />
 
       <div className="relative mx-auto max-w-6xl pt-4 sm:pt-8">
-        <header className="relative overflow-hidden rounded-b-[2rem] bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 px-5 py-6 text-white shadow-xl shadow-emerald-950/10 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
+        <header className="relative overflow-hidden rounded-b-4xl bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 px-5 py-6 text-white shadow-xl shadow-emerald-950/10 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -right-2 -top-8 h-40 w-40 rounded-full border border-white/10" />
 
@@ -391,7 +391,7 @@ export default function RewardsPage() {
                       key={reward.id}
                       className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm shadow-slate-200/60 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-300/50"
                     >
-                      <div className="relative aspect-[4/3] overflow-hidden bg-emerald-50">
+                      <div className="relative aspect-4/3 overflow-hidden bg-emerald-50">
                         {reward.image_url ? (
                           <Image
                             src={reward.image_url}

@@ -167,7 +167,7 @@ export default function LoginPage() {
       <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-emerald-100/70 blur-3xl" />
       <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-teal-100/70 blur-3xl" />
 
-      <div className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white bg-white shadow-2xl shadow-emerald-950/10 lg:min-h-[680px] lg:grid-cols-[0.95fr_1.05fr]">
+      <div className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-4xl border border-white bg-white shadow-2xl shadow-emerald-950/10 lg:min-h-170 lg:grid-cols-[0.95fr_1.05fr]">
         <aside className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 p-10 text-white lg:flex xl:p-12">
           <div className="pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -right-12 top-36 h-48 w-48 rounded-full border border-white/10" />
@@ -513,7 +513,7 @@ export default function LoginPage() {
                       type="button"
                       aria-pressed={role === id}
                       onClick={() => setRole(id)}
-                      className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                      className={`flex min-h-19 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
                         role === id
                           ? 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600'
                           : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50'
