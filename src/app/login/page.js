@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import {
@@ -34,11 +34,14 @@ export default function LoginPage() {
   const [needStaffPasscode, setNeedStaffPasscode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [fieldErrors, setFieldErrors] = useState({});
   const [successMsg, setSuccessMsg] = useState('');
+  const errorSummaryRef = useRef(null);
 
   const switchMode = (newMode) => {
     setMode(newMode);
     setErrorMsg('');
+    setFieldErrors({});
     setSuccessMsg('');
     setPassword('');
     setConfirmPassword('');
@@ -49,15 +52,52 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
+    setFieldErrors({});
     setSuccessMsg('');
 
+    const validationErrors = {};
     if (!username.trim()) {
-      setErrorMsg('กรุณากรอกรหัสนักศึกษา หรือ ชื่อผู้ใช้งาน');
-      return;
+      validationErrors.username = 'กรุณากรอกรหัสนักศึกษา หรือ ชื่อผู้ใช้งาน';
     }
 
     if (!password) {
-      setErrorMsg(mode === 'forgot' ? 'กรุณากรอกรหัสผ่านใหม่' : 'กรุณากรอกรหัสผ่าน');
+      validationErrors.password =
+        mode === 'forgot' ? 'กรุณากรอกรหัสผ่านใหม่' : 'กรุณากรอกรหัสผ่าน';
+    } else if (mode !== 'login' && password.length < 4) {
+      validationErrors.password =
+        mode === 'forgot'
+          ? 'รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร'
+          : 'รหัสผ่านต้องมีความยาวอย่างน้อย 4 ตัวอักษร';
+    }
+
+    if (mode === 'register' && !displayName.trim()) {
+      validationErrors['display-name'] =
+        'กรุณากรอกชื่อ-นามสกุล หรือชื่อที่ต้องการแสดง';
+    } else if (mode === 'forgot' && !displayName.trim()) {
+      validationErrors['display-name'] =
+        'กรุณากรอกชื่อ-นามสกุลที่เคยลงทะเบียนไว้เพื่อยืนยันตัวตน';
+    }
+
+    if (
+      mode !== 'login' &&
+      password &&
+      password !== confirmPassword
+    ) {
+      validationErrors['confirm-password'] =
+        mode === 'forgot'
+          ? 'รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน'
+          : 'รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน';
+    }
+
+    if (Object.keys(validationErrors).length > 0) {
+      setFieldErrors(validationErrors);
+      const errorMessages = Object.values(validationErrors);
+      setErrorMsg(
+        errorMessages.length === 1
+          ? errorMessages[0]
+          : 'กรุณาตรวจสอบข้อมูลที่กรอกให้ถูกต้อง'
+      );
+      requestAnimationFrame(() => errorSummaryRef.current?.focus());
       return;
     }
 
@@ -74,16 +114,6 @@ export default function LoginPage() {
           router.push('/');
         }
       } else if (mode === 'register') {
-        if (!displayName.trim()) {
-          throw new Error('กรุณากรอกชื่อ-นามสกุล หรือชื่อที่ต้องการแสดง');
-        }
-        if (password.length < 4) {
-          throw new Error('รหัสผ่านต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
-        }
-        if (password !== confirmPassword) {
-          throw new Error('รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน');
-        }
-
         await register({
           username,
           password,
@@ -98,16 +128,6 @@ export default function LoginPage() {
         setPasscode('');
         setSuccessMsg('สมัครสมาชิกเรียบร้อยแล้ว! กรุณากรอกรหัสผ่านเพื่อเข้าสู่ระบบ');
       } else if (mode === 'forgot') {
-        if (!displayName.trim()) {
-          throw new Error('กรุณากรอกชื่อ-นามสกุลที่เคยลงทะเบียนไว้เพื่อยืนยันตัวตน');
-        }
-        if (password.length < 4) {
-          throw new Error('รหัสผ่านใหม่ต้องมีความยาวอย่างน้อย 4 ตัวอักษร');
-        }
-        if (password !== confirmPassword) {
-          throw new Error('รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน');
-        }
-
         await resetPassword({
           username,
           displayName,
@@ -124,6 +144,7 @@ export default function LoginPage() {
       }
     } catch (err) {
       setErrorMsg(err.message);
+      requestAnimationFrame(() => errorSummaryRef.current?.focus());
       if (err.message.includes('รหัสยืนยันตำแหน่ง')) {
         setNeedStaffPasscode(true);
       }
@@ -134,6 +155,12 @@ export default function LoginPage() {
 
   const inputClass =
     'w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-base font-medium text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 sm:text-sm';
+  const inputClassFor = (field) =>
+    `${inputClass} ${
+      fieldErrors[field]
+        ? 'border-red-400 bg-red-50/50 focus:border-red-500 focus:ring-red-500/10'
+        : ''
+    }`;
 
   return (
     <main className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-6 sm:px-6 sm:py-10 lg:grid lg:place-items-center">
@@ -272,6 +299,13 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
+            <p className="-mt-2 text-xs text-slate-500">
+              <span className="font-bold text-red-600" aria-hidden="true">
+                *
+              </span>{' '}
+              จำเป็นต้องกรอก
+            </p>
+
             {successMsg && (
               <div
                 className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-800"
@@ -284,10 +318,27 @@ export default function LoginPage() {
 
             {errorMsg && (
               <div
-                className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-700"
+                ref={errorSummaryRef}
+                tabIndex={-1}
+                aria-labelledby="login-error-heading"
+                className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-700 focus:outline-2 focus:outline-offset-2 focus:outline-red-600"
                 role="alert"
               >
-                {errorMsg}
+                <p id="login-error-heading">{errorMsg}</p>
+                {Object.keys(fieldErrors).length > 1 && (
+                  <ul className="mt-2 list-inside list-disc space-y-1">
+                    {Object.entries(fieldErrors).map(([field, message]) => (
+                      <li key={field}>
+                        <a
+                          href={`#${field}`}
+                          className="underline underline-offset-2 hover:text-red-900"
+                        >
+                          {message}
+                        </a>
+                      </li>
+                    ))}
+                  </ul>
+                )}
               </div>
             )}
 
@@ -296,17 +347,25 @@ export default function LoginPage() {
                 htmlFor="username"
                 className="mb-1.5 block text-sm font-semibold text-slate-700"
               >
-                รหัสนักศึกษา / ชื่อบัญชีผู้ใช้
+                รหัสนักศึกษา / ชื่อบัญชีผู้ใช้{' '}
+                <span className="text-red-600" aria-hidden="true">*</span>
               </label>
               <input
                 id="username"
                 type="text"
                 autoComplete="username"
+                aria-invalid={Boolean(fieldErrors.username)}
+                aria-describedby={fieldErrors.username ? 'username-error' : undefined}
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 placeholder="เช่น 663020123-4 หรือ watcher01"
-                className={inputClass}
+                className={inputClassFor('username')}
               />
+              {fieldErrors.username && (
+                <p id="username-error" className="mt-1.5 text-xs font-medium text-red-700">
+                  {fieldErrors.username}
+                </p>
+              )}
             </div>
 
             {(mode === 'register' || mode === 'forgot') && (
@@ -317,17 +376,29 @@ export default function LoginPage() {
                 >
                   {mode === 'forgot'
                     ? 'ชื่อ-นามสกุลที่เคยลงทะเบียนไว้ (เพื่อยืนยันตัวตน)'
-                    : 'ชื่อ-นามสกุลที่ต้องการแสดง'}
+                    : 'ชื่อ-นามสกุลที่ต้องการแสดง'}{' '}
+                  <span className="text-red-600" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <input
                   id="display-name"
                   type="text"
                   autoComplete="name"
+                  aria-invalid={Boolean(fieldErrors['display-name'])}
+                  aria-describedby={
+                    fieldErrors['display-name'] ? 'display-name-error' : undefined
+                  }
                   value={displayName}
                   onChange={(e) => setDisplayName(e.target.value)}
                   placeholder="เช่น สมชาย ใจดี"
-                  className={inputClass}
+                  className={inputClassFor('display-name')}
                 />
+                {fieldErrors['display-name'] && (
+                  <p id="display-name-error" className="mt-1.5 text-xs font-medium text-red-700">
+                    {fieldErrors['display-name']}
+                  </p>
+                )}
               </div>
             )}
 
@@ -336,13 +407,18 @@ export default function LoginPage() {
                 htmlFor="password"
                 className="mb-1.5 block text-sm font-semibold text-slate-700"
               >
-                {mode === 'forgot' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}
+                {mode === 'forgot' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}{' '}
+                <span className="text-red-600" aria-hidden="true">
+                  *
+                </span>
               </label>
               <div className="relative">
                 <input
                   id="password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  aria-invalid={Boolean(fieldErrors.password)}
+                  aria-describedby={fieldErrors.password ? 'password-error' : undefined}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder={
@@ -350,7 +426,7 @@ export default function LoginPage() {
                       ? 'กรอกรหัสผ่านของคุณ'
                       : 'ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร'
                   }
-                  className={`${inputClass} pr-20`}
+                  className={`${inputClassFor('password')} pr-20`}
                 />
                 <button
                   type="button"
@@ -367,6 +443,11 @@ export default function LoginPage() {
                   {showPassword ? 'ซ่อน' : 'แสดง'}
                 </button>
               </div>
+              {fieldErrors.password && (
+                <p id="password-error" className="mt-1.5 text-xs font-medium text-red-700">
+                  {fieldErrors.password}
+                </p>
+              )}
 
               {mode === 'login' && (
                 <div className="mt-2 flex justify-end">
@@ -387,17 +468,32 @@ export default function LoginPage() {
                   htmlFor="confirm-password"
                   className="mb-1.5 block text-sm font-semibold text-slate-700"
                 >
-                  {mode === 'forgot' ? 'ยืนยันรหัสผ่านใหม่' : 'ยืนยันรหัสผ่าน'}
+                  {mode === 'forgot' ? 'ยืนยันรหัสผ่านใหม่' : 'ยืนยันรหัสผ่าน'}{' '}
+                  <span className="text-red-600" aria-hidden="true">
+                    *
+                  </span>
                 </label>
                 <input
                   id="confirm-password"
                   type={showPassword ? 'text' : 'password'}
                   autoComplete="new-password"
+                  aria-invalid={Boolean(fieldErrors['confirm-password'])}
+                  aria-describedby={
+                    fieldErrors['confirm-password'] ? 'confirm-password-error' : undefined
+                  }
                   value={confirmPassword}
                   onChange={(e) => setConfirmPassword(e.target.value)}
                   placeholder="กรอกรหัสผ่านอีกครั้ง"
-                  className={inputClass}
+                  className={inputClassFor('confirm-password')}
                 />
+                {fieldErrors['confirm-password'] && (
+                  <p
+                    id="confirm-password-error"
+                    className="mt-1.5 text-xs font-medium text-red-700"
+                  >
+                    {fieldErrors['confirm-password']}
+                  </p>
+                )}
               </div>
             )}
 
