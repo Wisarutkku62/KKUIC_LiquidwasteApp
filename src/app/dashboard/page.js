@@ -207,7 +207,7 @@ export default function DashboardPage() {
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
       <div className="mx-auto max-w-7xl px-4 pb-10 sm:px-6 lg:px-8">
-        <header className="relative mt-0 overflow-hidden rounded-b-[2rem] bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 text-white shadow-xl shadow-emerald-950/10 sm:mt-6 sm:rounded-3xl">
+        <header className="relative mt-0 overflow-hidden rounded-b-4xl bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 text-white shadow-xl shadow-emerald-950/10 sm:mt-6 sm:rounded-3xl">
           <div className="pointer-events-none absolute -right-20 -top-28 h-72 w-72 rounded-full bg-white/10 blur-3xl" />
           <div className="pointer-events-none absolute -bottom-36 left-1/3 h-64 w-64 rounded-full bg-teal-300/10 blur-3xl" />
           <div className="relative flex flex-col gap-7 px-5 py-6 sm:px-8 sm:py-8 lg:flex-row lg:items-end lg:justify-between lg:px-10 lg:py-9">
