@@ -4,9 +4,16 @@ import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   ArrowLeft,
+  AlertCircle,
+  CheckCircle2,
+  ClipboardCheck,
+  ClipboardList,
   Droplets,
+  History,
   Leaf,
   LoaderCircle,
+  RefreshCw,
+  Recycle,
   ShieldAlert,
   ShieldCheck,
 } from 'lucide-react';
@@ -25,8 +32,10 @@ export default function WatcherAuditPage() {
   const [notes, setNotes] = useState('');
   const [recentAudits, setRecentAudits] = useState([]);
   const [loadingAudits, setLoadingAudits] = useState(true);
+  const [auditsError, setAuditsError] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const stations = [
     { id: 1, name: 'จุดที่ 1: โรงอาหารกลาง (ฝั่งประตู 1)' },
     { id: 2, name: 'จุดที่ 2: อาคารเรียนรวม (ชั้น 1)' },
@@ -36,6 +45,7 @@ export default function WatcherAuditPage() {
 
   const fetchRecentAudits = useCallback(async () => {
     setLoadingAudits(true);
+    setAuditsError('');
     try {
       const { data, error } = await supabase
         .from('watcher_audits')
@@ -47,6 +57,7 @@ export default function WatcherAuditPage() {
       setRecentAudits(data || []);
     } catch (err) {
       console.error('Error fetching audits:', err?.message);
+      setAuditsError(err?.message || 'ไม่สามารถโหลดประวัติการตรวจได้ กรุณาลองอีกครั้ง');
     } finally {
       setLoadingAudits(false);
     }
@@ -70,13 +81,15 @@ export default function WatcherAuditPage() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setErrorMsg('');
+    setSuccessMsg('');
+
     if (!user) {
       setErrorMsg('ไม่พบข้อมูลผู้ใช้งาน กรุณาล็อกอินใหม่');
       return;
     }
 
     setLoading(true);
-    setErrorMsg('');
 
     try {
       const payload = {
@@ -94,7 +107,7 @@ export default function WatcherAuditPage() {
       const { error } = await supabase.from('watcher_audits').insert([payload]);
       if (error) throw error;
 
-      alert(`บันทึกผลตรวจจุดที่ ${stationId} สำเร็จ! (ลดคาร์บอนได้ ${calculatedCo2} kgCO2e)`);
+      setSuccessMsg(`บันทึกผลตรวจจุดที่ ${stationId} สำเร็จ ลดคาร์บอนได้ ${calculatedCo2} kgCO2e`);
 
       setLiquidLiters('');
       setPetKg('');
@@ -211,8 +224,22 @@ export default function WatcherAuditPage() {
             </div>
 
           {errorMsg && (
-            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-              {errorMsg}
+            <div role="alert" aria-live="assertive" className="mb-4 flex items-start gap-3 rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-800">
+              <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="font-bold">บันทึกไม่สำเร็จ</p>
+                <p className="mt-1 leading-5">{errorMsg}</p>
+              </div>
+            </div>
+          )}
+
+          {successMsg && (
+            <div role="status" aria-live="polite" className="mb-4 flex items-start gap-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900">
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0" aria-hidden="true" />
+              <div>
+                <p className="font-bold">ตรวจเรียบร้อยแล้ว</p>
+                <p className="mt-1 leading-5">{successMsg}</p>
+              </div>
             </div>
           )}
 
@@ -371,31 +398,74 @@ export default function WatcherAuditPage() {
           </form>
           </section>
 
-        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 sm:p-6">
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="text-sm font-bold text-slate-800">ประวัติการตรวจล่าสุด</h2>
-            <span className="text-xs text-slate-400">10 รายการล่าสุด</span>
+        <section aria-labelledby="watcher-history-heading" className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 sm:p-6">
+          <div className="mb-5 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 text-emerald-800">
+                <History className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 id="watcher-history-heading" className="font-bold text-slate-900">
+                  ประวัติการตรวจ
+                </h2>
+                <p className="mt-0.5 text-xs text-slate-500">รายการตรวจล่าสุดของทีมงาน</p>
+              </div>
+            </div>
+            <span className="shrink-0 rounded-full bg-slate-100 px-3 py-1.5 text-xs font-semibold text-slate-600">
+              ล่าสุด 10 รายการ
+            </span>
           </div>
 
           {loadingAudits ? (
-            <p className="text-center py-6 text-xs text-slate-400">กำลังโหลดข้อมูล...</p>
+            <div role="status" aria-live="polite" className="flex min-h-40 flex-col items-center justify-center gap-3 rounded-2xl bg-slate-50 text-sm text-slate-500">
+              <LoaderCircle className="h-6 w-6 animate-spin text-sky-700" aria-hidden="true" />
+              กำลังโหลดประวัติการตรวจ...
+            </div>
+          ) : auditsError ? (
+            <div role="alert" className="flex min-h-40 flex-col items-center justify-center rounded-2xl border border-red-200 bg-red-50 px-5 py-6 text-center">
+              <ClipboardList className="h-8 w-8 text-red-600" aria-hidden="true" />
+              <p className="mt-3 text-sm font-bold text-red-900">โหลดประวัติไม่สำเร็จ</p>
+              <p className="mt-1 max-w-sm text-xs leading-5 text-red-800">{auditsError}</p>
+              <button
+                type="button"
+                onClick={fetchRecentAudits}
+                disabled={loadingAudits}
+                className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-white px-4 text-sm font-bold text-red-800 shadow-sm ring-1 ring-red-200 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                ลองโหลดอีกครั้ง
+              </button>
+            </div>
           ) : recentAudits.length === 0 ? (
-            <p className="text-center py-6 text-xs text-slate-400">ยังไม่มีประวัติการบันทึกผลตรวจ</p>
+            <div className="flex min-h-48 flex-col items-center justify-center rounded-2xl border border-dashed border-slate-300 bg-slate-50/70 px-5 py-8 text-center">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white text-slate-500 shadow-sm ring-1 ring-slate-200">
+                <ClipboardList className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <h3 className="mt-4 text-sm font-bold text-slate-800">ยังไม่มีประวัติการตรวจ</h3>
+              <p className="mt-1 max-w-xs text-xs leading-5 text-slate-500">
+                รายการที่บันทึกสำเร็จจะแสดงที่นี่ พร้อมรายละเอียดปริมาณน้ำและวัสดุรีไซเคิล
+              </p>
+            </div>
           ) : (
-            <div className="space-y-3">
+            <ul className="space-y-3">
               {recentAudits.map((audit) => {
                 const stationObj = stations.find((s) => s.id === audit.station_id);
                 return (
-                  <div
+                  <li
                     key={audit.id}
-                    className="p-3.5 bg-slate-50 rounded-xl border border-slate-100 space-y-2"
+                    className="space-y-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-sky-200 hover:bg-sky-50/30"
                   >
                     <div className="flex items-start justify-between gap-2">
-                      <div>
-                        <h3 className="text-xs font-bold text-slate-800">
+                      <div className="flex min-w-0 items-start gap-3">
+                        <span className="mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-800">
+                          <Recycle className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div className="min-w-0">
+                          <h3 className="text-sm font-bold leading-5 text-slate-900">
                           {stationObj ? stationObj.name : `จุดที่ ${audit.station_id}`}
-                        </h3>
-                        <p className="text-[11px] text-slate-400 mt-0.5">
+                          </h3>
+                          <p className="mt-1 flex items-center gap-1.5 text-xs text-slate-500">
+                          <History className="h-3.5 w-3.5" aria-hidden="true" />
                           {new Date(audit.created_at).toLocaleDateString('th-TH', {
                             day: 'numeric',
                             month: 'short',
@@ -403,31 +473,34 @@ export default function WatcherAuditPage() {
                             hour: '2-digit',
                             minute: '2-digit',
                           })}
-                        </p>
+                          </p>
+                        </div>
                       </div>
-                      <span className="px-2 py-0.5 bg-amber-100 text-amber-700 rounded-full text-[11px] font-bold shrink-0">
+                      <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800" aria-label={`คะแนนความสะอาด ${audit.cleanliness_score} จาก 5`}>
                         {audit.cleanliness_score} ★
                       </span>
                     </div>
 
-                    <div className="grid grid-cols-2 gap-2 pt-2 border-t border-slate-200/70 text-[11px]">
-                      <div className="text-slate-600">
-                        น้ำที่แยกได้: <span className="font-bold text-sky-700">{audit.liquid_volume_liters} ลิตร</span>
+                    <div className="grid grid-cols-2 gap-2 border-t border-slate-200 pt-3 text-xs">
+                      <div className="flex items-center gap-2 text-slate-600">
+                        <Droplets className="h-4 w-4 shrink-0 text-sky-700" aria-hidden="true" />
+                        <span>น้ำ <strong className="font-bold text-slate-900">{audit.liquid_volume_liters} ลิตร</strong></span>
                       </div>
-                      <div className="text-right text-slate-600">
-                        ลด CO2: <span className="font-bold text-emerald-600">{audit.calculated_co2_saved} kg</span>
+                      <div className="flex items-center justify-end gap-2 text-slate-600">
+                        <Leaf className="h-4 w-4 shrink-0 text-emerald-700" aria-hidden="true" />
+                        <span>ลด CO₂ <strong className="font-bold text-emerald-800">{audit.calculated_co2_saved} kg</strong></span>
                       </div>
                     </div>
 
                     {audit.notes && (
-                      <p className="text-[11px] text-slate-500 bg-white px-2.5 py-1.5 rounded-lg border border-slate-100">
-                        หมายเหตุ: {audit.notes}
+                      <p className="rounded-lg border border-slate-200 bg-slate-50 px-3 py-2 text-xs leading-5 text-slate-600">
+                        <span className="font-semibold text-slate-800">หมายเหตุ:</span> {audit.notes}
                       </p>
                     )}
-                  </div>
+                  </li>
                 );
               })}
-            </div>
+            </ul>
           )}
         </section>
       </div>
