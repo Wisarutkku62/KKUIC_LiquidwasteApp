@@ -1,10 +1,26 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { getRankInfo } from '@/lib/gamification';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Clock3,
+  Coins,
+  Gift,
+  Leaf,
+  LoaderCircle,
+  PackageOpen,
+  Recycle,
+  ShieldCheck,
+  Sparkles,
+  Trophy,
+  X,
+} from 'lucide-react';
 
 export default function RewardsPage() {
   const router = useRouter();
@@ -15,17 +31,10 @@ export default function RewardsPage() {
   const [redeemingId, setRedeemingId] = useState(null);
   const [activeTab, setActiveTab] = useState('catalog');
   const [errorMsg, setErrorMsg] = useState('');
+  const [successMsg, setSuccessMsg] = useState('');
   const currentUserId = user?.line_user_id || user?.id;
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/login');
-    } else if (user) {
-      fetchRewardsAndHistory();
-    }
-  }, [authLoading, user?.id]);
-
-  const fetchRewardsAndHistory = async () => {
+  const fetchRewardsAndHistory = useCallback(async () => {
     setLoading(true);
     setErrorMsg('');
     try {
@@ -60,7 +69,17 @@ export default function RewardsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [currentUserId]);
+
+  const hasUser = Boolean(user);
+
+  useEffect(() => {
+    if (!authLoading && !hasUser) {
+      router.push('/login');
+    } else if (hasUser) {
+      fetchRewardsAndHistory();
+    }
+  }, [authLoading, fetchRewardsAndHistory, hasUser, router]);
 
   const generateRedeemCode = () => {
     const randomNum = Math.floor(1000 + Math.random() * 9000);
@@ -75,12 +94,12 @@ export default function RewardsPage() {
 
     const currentPoints = user.total_points || 0;
     if (currentPoints < reward.points_required) {
-      alert('คะแนนสะสมของคุณไม่เพียงพอสำหรับการแลกของรางวัลนี้');
+      setErrorMsg('คะแนนสะสมของคุณไม่เพียงพอสำหรับการแลกของรางวัลนี้');
       return;
     }
 
     if (reward.stock !== null && reward.stock <= 0) {
-      alert('ขออภัย ของรางวัลนี้หมดชั่วคราว');
+      setErrorMsg('ขออภัย ของรางวัลนี้หมดชั่วคราว');
       return;
     }
 
@@ -127,7 +146,7 @@ export default function RewardsPage() {
       if (refreshUser) await refreshUser();
       await fetchRewardsAndHistory();
 
-      alert(`แลกสำเร็จ! รหัสรับของรางวัลของคุณคือ ${newRedeemCode}`);
+      setSuccessMsg(`แลกสำเร็จ! รหัสรับของรางวัลของคุณคือ ${newRedeemCode}`);
       setActiveTab('history');
     } catch (err) {
       console.error('Error redeeming reward:', err?.message);
@@ -139,203 +158,432 @@ export default function RewardsPage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 text-slate-500 text-sm">
-        กำลังตรวจสอบข้อมูลผู้ใช้งาน...
-      </div>
+      <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-4">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-medium text-slate-600 shadow-sm">
+          <LoaderCircle className="h-5 w-5 animate-spin text-emerald-700" aria-hidden="true" />
+          <span role="status">กำลังตรวจสอบข้อมูลผู้ใช้งาน...</span>
+        </div>
+      </main>
     );
   }
 
   const { currentRank } = getRankInfo(user.lifetime_points || 0);
+  const pointBalance = user.total_points || 0;
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 pb-20">
-      <div className="max-w-md mx-auto">
-        <div className="bg-linear-to-r from-emerald-600 to-teal-600 rounded-2xl p-5 text-white shadow-md mb-5">
-          <div className="flex items-center justify-between mb-4">
+    <main className="relative min-h-dvh overflow-hidden bg-slate-50 px-4 pb-12 sm:px-6 lg:px-8">
+      <div className="pointer-events-none absolute -right-36 -top-32 h-96 w-96 rounded-full bg-emerald-100/70 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-teal-100/70 blur-3xl" />
+
+      <div className="relative mx-auto max-w-6xl pt-4 sm:pt-8">
+        <header className="relative overflow-hidden rounded-b-[2rem] bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 px-5 py-6 text-white shadow-xl shadow-emerald-950/10 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
+          <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -right-2 -top-8 h-40 w-40 rounded-full border border-white/10" />
+
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => router.push('/')}
-              className="text-emerald-100 hover:text-white text-sm font-medium"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 text-sm font-semibold text-emerald-50 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              &larr; กลับหน้าหลัก
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              กลับหน้าหลัก
             </button>
-            <span className="text-xs bg-white/20 px-2.5 py-1 rounded-full font-medium">
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-semibold text-emerald-50">
+              <Recycle className="h-4 w-4" aria-hidden="true" />
               Eco Rewards
             </span>
           </div>
 
-          <div className="flex items-end justify-between">
+          <div className="relative mt-8 grid gap-6 sm:mt-10 sm:grid-cols-[1fr_auto] sm:items-end">
             <div>
-              <p className="text-emerald-100 text-xs mb-1">คะแนนสะสมของคุณ ({user.display_name})</p>
-              <h1 className="text-3xl font-extrabold">
-                {(user.total_points || 0).toLocaleString()}{' '}
-                <span className="text-sm font-normal">แต้ม</span>
+              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-200">
+                <Leaf className="h-4 w-4" aria-hidden="true" />
+                Rewards for a greener campus
+              </p>
+              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                ของรางวัลรักษ์โลก
               </h1>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-emerald-100">
+                แลกคะแนนสะสมเป็นของรางวัล และติดตามประวัติการแลกของคุณได้ที่นี่
+              </p>
             </div>
-            <div className="text-right text-xs text-emerald-100">
-              ระดับ: <span className="font-bold text-white">{currentRank.name}</span>
+
+            <div className="flex min-w-0 items-center gap-4 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur sm:min-w-64 sm:p-5">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-white/15 text-amber-200">
+                <Coins className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-xs font-medium text-emerald-100">
+                  คะแนนของ {user.display_name || 'คุณ'}
+                </p>
+                <p className="mt-0.5 truncate text-2xl font-extrabold tracking-tight">
+                  {pointBalance.toLocaleString()}
+                  <span className="ml-1.5 text-sm font-semibold text-emerald-100">แต้ม</span>
+                </p>
+                <p className="mt-1 inline-flex items-center gap-1.5 text-xs text-emerald-100">
+                  <Trophy className="h-3.5 w-3.5 text-amber-200" aria-hidden="true" />
+                  ระดับ {currentRank.name}
+                </p>
+              </div>
             </div>
           </div>
-        </div>
+        </header>
 
-        <div className="grid grid-cols-2 gap-2 bg-slate-200/70 p-1 rounded-xl mb-5">
-          <button
-            type="button"
-            onClick={() => setActiveTab('catalog')}
-            className={`py-2 text-xs font-bold rounded-lg transition ${
-              activeTab === 'catalog'
-                ? 'bg-white text-emerald-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-800'
-            }`}
+        <section className="mt-6 sm:mt-8" aria-label="รายการรางวัลและประวัติ">
+          <div
+            className="grid grid-cols-2 gap-1 rounded-2xl border border-slate-200 bg-white/80 p-1.5 shadow-sm"
+            role="group"
+            aria-label="เลือกหมวดรายการ"
           >
-            รายการของรางวัล ({rewards.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setActiveTab('history')}
-            className={`py-2 text-xs font-bold rounded-lg transition ${
-              activeTab === 'history'
-                ? 'bg-white text-emerald-700 shadow-sm'
-                : 'text-slate-600 hover:text-slate-800'
-            }`}
-          >
-            ประวัติการแลก ({redemptions.length})
-          </button>
-        </div>
-
-        {errorMsg && (
-          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl">
-            {errorMsg}
+            <button
+              type="button"
+              aria-pressed={activeTab === 'catalog'}
+              onClick={() => {
+                setActiveTab('catalog');
+                setSuccessMsg('');
+              }}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                activeTab === 'catalog'
+                  ? 'bg-emerald-700 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              <Gift className="h-4 w-4" aria-hidden="true" />
+              <span>ของรางวัล</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs ${
+                  activeTab === 'catalog'
+                    ? 'bg-white/15 text-white'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {rewards.length}
+              </span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={activeTab === 'history'}
+              onClick={() => {
+                setActiveTab('history');
+                setSuccessMsg('');
+              }}
+              className={`inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                activeTab === 'history'
+                  ? 'bg-emerald-700 text-white shadow-sm'
+                  : 'text-slate-600 hover:bg-slate-50 hover:text-slate-900'
+              }`}
+            >
+              <Clock3 className="h-4 w-4" aria-hidden="true" />
+              <span>ประวัติการแลก</span>
+              <span
+                className={`rounded-full px-2 py-0.5 text-xs ${
+                  activeTab === 'history'
+                    ? 'bg-white/15 text-white'
+                    : 'bg-slate-100 text-slate-600'
+                }`}
+              >
+                {redemptions.length}
+              </span>
+            </button>
           </div>
-        )}
 
-        {loading ? (
-          <div className="text-center py-12 text-slate-400 text-sm">
-            กำลังโหลดรายการของรางวัล...
-          </div>
-        ) : activeTab === 'catalog' ? (
-          <div className="space-y-4">
-            {rewards.length === 0 ? (
-              <div className="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-100">
-                ยังไม่มีรายการของรางวัลในขณะนี้
+          {errorMsg && (
+            <div
+              className="mt-4 flex items-start justify-between gap-3 rounded-2xl border border-red-200 bg-red-50 p-4 text-sm text-red-800"
+              role="alert"
+            >
+              <p className="leading-6">{errorMsg}</p>
+              <button
+                type="button"
+                onClick={() => setErrorMsg('')}
+                aria-label="ปิดข้อความแจ้งเตือน"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-red-700 transition hover:bg-red-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-700"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {successMsg && (
+            <div
+              className="mt-4 flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-sm text-emerald-900"
+              role="status"
+              aria-live="polite"
+            >
+              <CheckCircle2 className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" aria-hidden="true" />
+              <div className="min-w-0 flex-1">
+                <p className="font-semibold">{successMsg}</p>
+                <p className="mt-1 text-xs text-emerald-800">
+                  แสดงรหัสนี้เมื่อไปรับของรางวัล
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => setSuccessMsg('')}
+                aria-label="ปิดข้อความแลกรางวัลสำเร็จ"
+                className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-emerald-800 transition hover:bg-emerald-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                <X className="h-4 w-4" aria-hidden="true" />
+              </button>
+            </div>
+          )}
+
+          {loading ? (
+            <div
+              className="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3"
+              role="status"
+              aria-label={activeTab === 'catalog' ? 'กำลังโหลดของรางวัล' : 'กำลังโหลดประวัติ'}
+              aria-busy="true"
+            >
+              {[1, 2, 3].map((item) => (
+                <div
+                  key={item}
+                  className="overflow-hidden rounded-3xl border border-slate-200 bg-white"
+                >
+                  <div className="h-44 animate-pulse bg-slate-100" />
+                  <div className="space-y-3 p-5">
+                    <div className="h-4 w-2/3 animate-pulse rounded bg-slate-100" />
+                    <div className="h-3 w-full animate-pulse rounded bg-slate-100" />
+                    <div className="h-3 w-4/5 animate-pulse rounded bg-slate-100" />
+                    <div className="h-11 animate-pulse rounded-xl bg-slate-100" />
+                  </div>
+                </div>
+              ))}
+              <span className="sr-only">กำลังโหลดข้อมูล...</span>
+            </div>
+          ) : activeTab === 'catalog' ? (
+            rewards.length === 0 ? (
+              <div className="mt-5 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center shadow-sm">
+                <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
+                  <PackageOpen className="h-7 w-7" aria-hidden="true" />
+                </span>
+                <h2 className="mt-4 text-lg font-bold text-slate-900">
+                  ยังไม่มีของรางวัลในขณะนี้
+                </h2>
+                <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                  ลองกลับมาดูใหม่ภายหลัง หรือกลับไปทำกิจกรรมเพื่อสะสมคะแนนต่อ
+                </p>
+                <button
+                  type="button"
+                  onClick={() => router.push('/')}
+                  className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                >
+                  <Leaf className="h-4 w-4" aria-hidden="true" />
+                  กลับหน้าหลัก
+                </button>
               </div>
             ) : (
-              rewards.map((reward) => {
-                const canAfford = (user.total_points || 0) >= reward.points_required;
-                const isOutOfStock = reward.stock !== null && reward.stock <= 0;
+              <div
+                className="mt-5 grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 xl:grid-cols-3"
+                aria-busy={Boolean(redeemingId)}
+              >
+                {rewards.map((reward) => {
+                  const canAfford =
+                    Number(pointBalance) >= Number(reward.points_required || 0);
+                  const hasStock = reward.stock !== null && reward.stock !== undefined;
+                  const isOutOfStock = hasStock && reward.stock <= 0;
+                  const isRedeeming = redeemingId === reward.id;
+                  const pointsRequired = Number(reward.points_required || 0);
 
-                return (
-                  <div
-                    key={reward.id}
-                    className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex gap-4 items-center"
-                  >
-                    <div className="w-20 h-20 rounded-xl bg-emerald-50 shrink-0 overflow-hidden flex items-center justify-center border border-emerald-100">
-                      {reward.image_url ? (
-                        <img
-                          src={reward.image_url}
-                          alt={reward.title}
-                          className="w-full h-full object-cover"
-                        />
-                      ) : (
-                        <span className="text-2xl">🎁</span>
-                      )}
-                    </div>
-
-                    <div className="flex-1 min-w-0">
-                      <div className="flex justify-between items-start gap-2">
-                        <h3 className="font-bold text-slate-800 text-sm truncate">
-                          {reward.title}
-                        </h3>
-                        {reward.stock !== null && (
-                          <span className="text-[11px] text-slate-400 shrink-0">
-                            เหลือ {reward.stock} ชิ้น
+                  return (
+                    <article
+                      key={reward.id}
+                      className="group flex min-w-0 flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm shadow-slate-200/60 transition hover:-translate-y-0.5 hover:shadow-lg hover:shadow-slate-300/50"
+                    >
+                      <div className="relative aspect-[4/3] overflow-hidden bg-emerald-50">
+                        {reward.image_url ? (
+                          <Image
+                            src={reward.image_url}
+                            alt={reward.title || 'ของรางวัล'}
+                            fill
+                            sizes="(min-width: 1280px) 25vw, (min-width: 640px) 50vw, 100vw"
+                            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
+                          />
+                        ) : (
+                          <div className="grid h-full w-full place-items-center bg-linear-to-br from-emerald-50 to-teal-100 text-emerald-700">
+                            <Gift className="h-12 w-12" aria-hidden="true" />
+                          </div>
+                        )}
+                        {hasStock && (
+                          <span
+                            className={`absolute left-3 top-3 inline-flex items-center rounded-full px-3 py-1.5 text-xs font-bold shadow-sm ${
+                              isOutOfStock
+                                ? 'bg-slate-900/80 text-white'
+                                : 'bg-white/95 text-slate-700'
+                            }`}
+                          >
+                            {isOutOfStock ? 'หมดชั่วคราว' : `เหลือ ${reward.stock} ชิ้น`}
                           </span>
                         )}
                       </div>
-                      <p className="text-xs text-slate-500 line-clamp-2 mt-0.5 mb-3">
-                        {reward.description || 'ของรางวัลรักษ์โลกจากโครงการ Waste Liquid'}
-                      </p>
 
-                      <div className="flex items-center justify-between">
-                        <span className="text-sm font-extrabold text-emerald-600">
-                          {reward.points_required.toLocaleString()} แต้ม
-                        </span>
+                      <div className="flex flex-1 flex-col p-5">
+                        <div className="flex items-start gap-2">
+                          <h2 className="min-w-0 flex-1 text-base font-bold leading-6 text-slate-900">
+                            {reward.title}
+                          </h2>
+                          {canAfford && !isOutOfStock && (
+                            <Sparkles
+                              className="mt-1 h-4 w-4 shrink-0 text-amber-500"
+                              aria-hidden="true"
+                            />
+                          )}
+                        </div>
+                        <p className="mt-2 text-sm leading-6 text-slate-600">
+                          {reward.description ||
+                            'ของรางวัลรักษ์โลกจากโครงการ Waste Liquid'}
+                        </p>
 
-                        <button
-                          type="button"
-                          disabled={!canAfford || isOutOfStock || redeemingId === reward.id}
-                          onClick={() => handleRedeem(reward)}
-                          className={`px-3.5 py-1.5 rounded-lg text-xs font-bold transition ${
-                            isOutOfStock
-                              ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                              : canAfford
-                              ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm'
-                              : 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                          }`}
-                        >
-                          {redeemingId === reward.id
-                            ? 'กำลังดำเนินการ...'
-                            : isOutOfStock
-                            ? 'ของหมด'
-                            : canAfford
-                            ? 'แลกรางวัล'
-                            : 'แต้มไม่พอ'}
-                        </button>
+                        <div className="mt-auto pt-5">
+                          <div className="mb-3 flex items-end justify-between gap-3">
+                            <div>
+                              <p className="text-xs font-medium text-slate-500">ใช้คะแนน</p>
+                              <p className="mt-0.5 text-lg font-extrabold text-emerald-800">
+                                {pointsRequired.toLocaleString()}
+                                <span className="ml-1 text-xs font-semibold text-slate-500">
+                                  แต้ม
+                                </span>
+                              </p>
+                            </div>
+                            {!canAfford && !isOutOfStock && (
+                              <p className="text-right text-xs leading-5 text-slate-500">
+                                ขาดอีก{' '}
+                                <span className="font-bold text-amber-700">
+                                  {Math.max(
+                                    0,
+                                    pointsRequired - Number(pointBalance)
+                                  ).toLocaleString()}
+                                </span>{' '}
+                                แต้ม
+                              </p>
+                            )}
+                          </div>
+
+                          <button
+                            type="button"
+                            disabled={!canAfford || isOutOfStock || isRedeeming}
+                            onClick={() => handleRedeem(reward)}
+                            aria-label={`แลกรางวัล ${reward.title}`}
+                            aria-busy={isRedeeming}
+                            className={`inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed ${
+                              isOutOfStock || !canAfford
+                                ? 'bg-slate-100 text-slate-500 disabled:bg-slate-100'
+                                : 'bg-emerald-700 text-white shadow-sm shadow-emerald-700/15 hover:bg-emerald-800 active:bg-emerald-900 disabled:bg-slate-300'
+                            }`}
+                          >
+                            {isRedeeming ? (
+                              <>
+                                <LoaderCircle
+                                  className="h-4 w-4 animate-spin"
+                                  aria-hidden="true"
+                                />
+                                กำลังดำเนินการ...
+                              </>
+                            ) : isOutOfStock ? (
+                              'ของหมด'
+                            ) : canAfford ? (
+                              <>
+                                <Gift className="h-4 w-4" aria-hidden="true" />
+                                แลกรางวัล
+                              </>
+                            ) : (
+                              'แต้มไม่พอ'
+                            )}
+                          </button>
+                        </div>
                       </div>
-                    </div>
-                  </div>
-                );
-              })
-            )}
-          </div>
-        ) : (
-          <div className="space-y-3">
-            {redemptions.length === 0 ? (
-              <div className="bg-white rounded-2xl p-8 text-center text-slate-400 text-sm border border-slate-100">
-                คุณยังไม่เคยแลกของรางวัล
+                    </article>
+                  );
+                })}
               </div>
-            ) : (
-              redemptions.map((item) => (
-                <div
+            )
+          ) : redemptions.length === 0 ? (
+            <div className="mt-5 rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center shadow-sm">
+              <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-amber-700">
+                <Clock3 className="h-7 w-7" aria-hidden="true" />
+              </span>
+              <h2 className="mt-4 text-lg font-bold text-slate-900">
+                ยังไม่มีประวัติการแลกรางวัล
+              </h2>
+              <p className="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                เมื่อคุณแลกรางวัลแล้ว รายการและรหัสรับของจะแสดงที่นี่
+              </p>
+              <button
+                type="button"
+                onClick={() => setActiveTab('catalog')}
+                className="mt-5 inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 text-sm font-semibold text-white transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                <Gift className="h-4 w-4" aria-hidden="true" />
+                เลือกดูของรางวัล
+              </button>
+            </div>
+          ) : (
+            <ol className="mt-5 grid grid-cols-1 gap-3 lg:grid-cols-2">
+              {redemptions.map((item) => (
+                <li
                   key={item.id}
-                  className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100 flex items-center justify-between"
+                  className="flex min-w-0 items-start gap-4 rounded-2xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/40 sm:p-5"
                 >
-                  <div>
-                    <h4 className="font-bold text-slate-800 text-sm">
-                      {item.rewards?.title || 'ของรางวัล'}
-                    </h4>
+                  <div className="relative grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-emerald-50 text-emerald-700">
+                    {item.rewards?.image_url ? (
+                      <Image
+                        src={item.rewards.image_url}
+                        alt={item.rewards.title || 'ของรางวัล'}
+                        fill
+                        sizes="64px"
+                        className="object-cover"
+                      />
+                    ) : (
+                      <Gift className="h-7 w-7" aria-hidden="true" />
+                    )}
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex flex-wrap items-start justify-between gap-2">
+                      <h2 className="min-w-0 text-sm font-bold leading-5 text-slate-900">
+                        {item.rewards?.title || 'ของรางวัล'}
+                      </h2>
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-semibold ${
+                          item.is_claimed
+                            ? 'bg-emerald-50 text-emerald-800'
+                            : 'bg-amber-50 text-amber-800'
+                        }`}
+                      >
+                        {item.is_claimed ? (
+                          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                        ) : (
+                          <Clock3 className="h-3.5 w-3.5" aria-hidden="true" />
+                        )}
+                        {item.is_claimed ? 'รับของแล้ว' : 'รอรับรางวัล'}
+                      </span>
+                    </div>
                     {item.redeem_code && (
-                      <p className="text-xs font-mono font-bold text-emerald-700 bg-emerald-50 inline-block px-2 py-0.5 rounded mt-1">
-                        รหัสรับของ: {item.redeem_code}
+                      <p className="mt-2 inline-flex max-w-full flex-wrap items-center gap-x-1.5 gap-y-1 rounded-lg bg-emerald-50 px-2.5 py-1.5 text-xs font-semibold text-emerald-800">
+                        <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span>รหัสรับของ:</span>
+                        <code className="break-all font-mono">{item.redeem_code}</code>
                       </p>
                     )}
-                    <p className="text-xs text-slate-400 mt-1">
-                      ใช้ไป {item.points_spent} แต้ม •{' '}
-                      {new Date(item.created_at).toLocaleDateString('th-TH', {
-                        day: 'numeric',
-                        month: 'short',
-                        year: '2-digit',
-                        hour: '2-digit',
-                        minute: '2-digit',
-                      })}
+                    <p className="mt-2 text-xs leading-5 text-slate-500">
+                      ใช้ไป {Number(item.points_spent || 0).toLocaleString()} แต้ม ·{' '}
+                      <time dateTime={item.created_at}>
+                        {new Date(item.created_at).toLocaleDateString('th-TH', {
+                          day: 'numeric',
+                          month: 'short',
+                          year: 'numeric',
+                          hour: '2-digit',
+                          minute: '2-digit',
+                        })}
+                      </time>
                     </p>
                   </div>
-
-                  <span
-                    className={`px-2.5 py-1 rounded-full text-[11px] font-bold ${
-                      item.is_claimed
-                        ? 'bg-emerald-100 text-emerald-700'
-                        : 'bg-amber-100 text-amber-700'
-                    }`}
-                  >
-                    {item.is_claimed ? 'รับของแล้ว' : 'รอรับรางวัล'}
-                  </span>
-                </div>
-              ))
-            )}
-          </div>
-        )}
+                </li>
+              ))}
+            </ol>
+          )}
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
