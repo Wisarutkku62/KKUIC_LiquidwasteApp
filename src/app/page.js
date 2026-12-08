@@ -20,86 +20,101 @@ export default function HomePage() {
 
   if (loading || !user) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-emerald-50">
-        <div className="text-center space-y-2">
-          <div className="w-10 h-10 border-4 border-emerald-500 border-t-transparent rounded-full animate-spin mx-auto"></div>
-          <p className="text-emerald-800 font-medium">กำลังเชื่อมต่อข้อมูลรักษ์โลก...</p>
+      <main className="flex min-h-dvh items-center justify-center bg-emerald-50 px-4">
+        <div
+          role="status"
+          className="flex items-center gap-4 rounded-2xl border border-emerald-100 bg-white px-5 py-4 text-emerald-900 shadow-sm"
+        >
+          <span
+            aria-hidden="true"
+            className="h-8 w-8 shrink-0 animate-spin rounded-full border-[3px] border-emerald-600 border-t-transparent motion-reduce:animate-none"
+          />
+          <p className="text-sm font-semibold">กำลังเชื่อมต่อข้อมูลรักษ์โลก...</p>
         </div>
-      </div>
+      </main>
     )
   }
 
   const { currentRank, nextRank, progress, pointsToNext } = getRankInfo(user.lifetime_points || 0)
   const roleLabel = {
     user: { text: 'นักศึกษา', badge: 'bg-white/20 text-white' },
-    watcher: { text: '🔍 ผู้ตรวจจุด', badge: 'bg-amber-400 text-slate-900' },
-    admin: { text: '🛡️ แอดมิน', badge: 'bg-purple-200 text-purple-900' },
+    watcher: { text: 'ผู้ตรวจจุด', badge: 'bg-amber-300 text-amber-950' },
+    admin: { text: 'แอดมิน', badge: 'bg-violet-200 text-violet-950' },
   }[user.role] || { text: 'สมาชิก', badge: 'bg-white/20 text-white' }
   const avatarUrl =
     user.picture_url ||
     `https://ui-avatars.com/api/?name=${encodeURIComponent(user.display_name || 'User')}&background=ffffff&color=059669&bold=true`
 
   return (
-    <main className="min-h-screen max-w-md mx-auto bg-slate-50 pb-24 shadow-sm">
-      <header className="bg-linear-to-br from-emerald-600 to-teal-700 text-white p-6 rounded-b-3xl shadow-md">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-3.5 min-w-0">
-            <img
-              src={avatarUrl}
-              alt={user.display_name}
-              className="w-14 h-14 rounded-full border-2 border-white/80 bg-white object-cover  shrink-0"
-            />
-            <div className="min-w-0">
-              <div className="flex items-center gap-2">
-                <p className="text-emerald-100 text-xs">สวัสดีคุณ</p>
-                <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${roleLabel.badge}`}>
-                  {roleLabel.text}
-                </span>
+    <main className="min-h-dvh bg-slate-50 pb-12">
+      <header className="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-950/10">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />
+        <div className="relative mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)] lg:items-end">
+            <div className="flex min-w-0 items-start justify-between gap-4">
+              <div className="flex min-w-0 items-center gap-4">
+                <img
+                  src={avatarUrl}
+                  alt={`รูปโปรไฟล์ของ ${user.display_name || 'สมาชิก'}`}
+                  className="h-16 w-16 shrink-0 rounded-2xl border-2 border-white/80 bg-white object-cover shadow-md sm:h-20 sm:w-20"
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-sm font-medium text-emerald-100">แดชบอร์ดของคุณ</p>
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${roleLabel.badge}`}>
+                      {roleLabel.text}
+                    </span>
+                  </div>
+                  <h1 className="mt-1 truncate text-xl font-extrabold tracking-tight sm:text-2xl">
+                    {user.display_name || 'สมาชิก'}
+                  </h1>
+                  <span
+                    className={`mt-2 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${currentRank.bg} ${currentRank.color}`}
+                  >
+                    {currentRank.badge} {currentRank.name}
+                  </span>
+                </div>
               </div>
-              <h1 className="text-lg font-bold truncate mt-0.5">{user.display_name}</h1>
-              <span
-                className={`inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-semibold mt-1 ${currentRank.bg} ${currentRank.color}`}
+
+              <button
+                type="button"
+                onClick={logout}
+                aria-label="ออกจากระบบ"
+                title="ออกจากระบบ"
+                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:bg-white/25"
               >
-                {currentRank.badge} {currentRank.name}
-              </span>
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">ออกจากระบบ</span>
+                <span className="sm:hidden">ออก</span>
+              </button>
             </div>
-          </div>
 
-          <button
-            type="button"
-            onClick={logout}
-            title="ออกจากระบบ"
-            className="flex items-center gap-1 bg-white/15 hover:bg-white/25 border border-white/20 px-2.5 py-1.5 rounded-xl text-xs font-semibold text-white transition shrink-0"
-          >
-            <LogOut className="w-3.5 h-3.5" />
-            <span>ออก</span>
-          </button>
-        </div>
+            <div className="grid grid-cols-2 gap-3">
+              <div className="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-sm text-emerald-50">
+                  <Coins className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
+                  <span>แต้มแลกของรางวัล</span>
+                </div>
+                <p className="mt-2 text-2xl font-extrabold tabular-nums">
+                  {user.total_points || 0} <span className="text-sm font-medium text-emerald-100">pts</span>
+                </p>
+              </div>
 
-        <div className="grid grid-cols-2 gap-3 mt-6">
-          <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 border border-white/20">
-            <div className="flex items-center gap-1.5 text-emerald-100 text-xs">
-              <Coins className="w-4 h-4 text-amber-300" />
-              <span>แต้มแลกของรางวัล</span>
+              <div className="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
+                <div className="flex items-center gap-2 text-sm text-emerald-50">
+                  <Flame className="h-4 w-4 shrink-0 text-orange-300" aria-hidden="true" />
+                  <span>ทำต่อเนื่อง</span>
+                </div>
+                <p className="mt-2 text-2xl font-extrabold tabular-nums">
+                  {user.current_streak || 0} <span className="text-sm font-medium text-emerald-100">วัน</span>
+                </p>
+              </div>
             </div>
-            <p className="text-2xl font-extrabold mt-1">
-              {user.total_points || 0} <span className="text-xs font-normal">pts</span>
-            </p>
-          </div>
-
-          <div className="bg-white/15 backdrop-blur-sm rounded-2xl p-3.5 border border-white/20">
-            <div className="flex items-center gap-1.5 text-emerald-100 text-xs">
-              <Flame className="w-4 h-4 text-orange-400" />
-              <span>ทำต่อเนื่อง (Streak)</span>
-            </div>
-            <p className="text-2xl font-extrabold mt-1">
-              {user.current_streak || 0} <span className="text-xs font-normal">วัน</span>
-            </p>
           </div>
         </div>
       </header>
 
-      <section className="px-4 -mt-4">
+      <section className="mx-auto -mt-4 max-w-5xl px-4 sm:px-6 lg:px-8">
         <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
           <div className="flex justify-between items-center text-xs mb-2">
             <span className="font-semibold text-slate-700 flex items-center gap-1">
@@ -121,7 +136,7 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="p-4 space-y-3 mt-2">
+      <section className="mx-auto mt-2 max-w-5xl space-y-3 p-4 sm:px-6 lg:px-8">
         <h2 className="text-sm font-bold text-slate-700 px-1">เมนูใช้งาน</h2>
 
         <Link
