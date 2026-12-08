@@ -146,7 +146,7 @@ export default function HomePage() {
               <p className="text-xs font-medium text-slate-500">แรงค์ปัจจุบัน</p>
               <p className={`mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${currentRank.bg} ${currentRank.color}`}>
                 <span aria-hidden="true">{currentRank.badge}</span>
-                <span className="break-words">{currentRank.name}</span>
+                <span className="wrap-break-word">{currentRank.name}</span>
               </p>
             </div>
             <div className="min-w-0 rounded-2xl bg-slate-50 p-3.5 text-right">
@@ -156,7 +156,7 @@ export default function HomePage() {
               {nextRank ? (
                 <p className={`mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${nextRank.bg} ${nextRank.color}`}>
                   <span aria-hidden="true">{nextRank.badge}</span>
-                  <span className="break-words">{nextRank.name}</span>
+                  <span className="wrap-break-word">{nextRank.name}</span>
                 </p>
               ) : (
                 <p className="mt-1.5 inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">
