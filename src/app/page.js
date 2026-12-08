@@ -4,7 +4,17 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import { getRankInfo } from '@/lib/gamification'
-import { Flame, Award, Coins, QrCode, Gift, BarChart3, ShieldCheck, LogOut } from 'lucide-react'
+import {
+  ArrowRight,
+  Flame,
+  Award,
+  Coins,
+  QrCode,
+  Gift,
+  BarChart3,
+  ShieldCheck,
+  LogOut,
+} from 'lucide-react'
 import Link from 'next/link'
 
 export default function HomePage() {
@@ -189,74 +199,106 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto mt-2 max-w-5xl space-y-3 p-4 sm:px-6 lg:px-8">
-        <h2 className="text-sm font-bold text-slate-700 px-1">เมนูใช้งาน</h2>
+      <section
+        aria-labelledby="home-actions-heading"
+        className="mx-auto mt-2 max-w-5xl p-4 sm:px-6 lg:px-8"
+      >
+        <div className="mb-4">
+          <h2 id="home-actions-heading" className="text-lg font-bold text-slate-900">
+            เริ่มทำกิจกรรม
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            เลือกบันทึกกิจกรรม แลกรางวัล หรือดูภาพรวมโครงการ
+          </p>
+        </div>
 
-        <Link
-          href="/scan"
-          className="flex items-center justify-between bg-emerald-600 hover:bg-emerald-700 text-white p-4 rounded-2xl shadow-sm transition"
-        >
-          <div className="flex items-center gap-3">
-            <div className="bg-white/20 p-2.5 rounded-xl">
-              <QrCode className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="font-bold">บันทึกการเทแยกน้ำ</p>
-              <p className="text-xs text-emerald-100">ถ่ายรูปรับแต้ม + อัพแรงค์</p>
-            </div>
-          </div>
-          <span className="text-lg font-bold">→</span>
-        </Link>
-
-        <Link
-          href="/rewards"
-          className="flex items-center justify-between bg-white hover:bg-slate-50 border border-slate-200 p-4 rounded-2xl shadow-sm transition"
-        >
-          <div className="flex items-center gap-3">
-            <div className="bg-amber-100 text-amber-600 p-2.5 rounded-xl">
-              <Gift className="w-6 h-6" />
-            </div>
-            <div>
-              <p className="font-bold text-slate-800">แลกของรางวัล</p>
-              <p className="text-xs text-slate-500">ใช้แต้มแลกของที่ระลึก / คูปอง</p>
-            </div>
-          </div>
-          <span className="text-slate-400">→</span>
-        </Link>
-
-        {(user.role === 'watcher' || user.role === 'admin') && (
+        <div className="grid gap-3 sm:grid-cols-2">
           <Link
-            href="/watcher"
-            className="flex items-center justify-between bg-sky-50 hover:bg-sky-100 border border-sky-200 p-4 rounded-2xl transition"
+            href="/scan"
+            className="group flex min-h-32 items-center justify-between gap-4 rounded-3xl bg-emerald-700 p-5 text-white shadow-sm shadow-emerald-900/10 transition-colors hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:col-span-2 sm:p-6"
           >
-            <div className="flex items-center gap-3">
-              <div className="bg-sky-600 text-white p-2.5 rounded-xl">
-                <ShieldCheck className="w-6 h-6" />
-              </div>
-              <div>
-                <p className="font-bold text-sky-900">เมนูทีม Watchers</p>
-                <p className="text-xs text-sky-700">บันทึกปริมาตรน้ำและตรวจความสะอาด</p>
+            <div className="flex min-w-0 items-center gap-4">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-white">
+                <QrCode className="h-7 w-7" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="text-base font-bold sm:text-lg">บันทึกการเทแยกน้ำ</h3>
+                <p className="mt-1 text-sm leading-5 text-emerald-100">
+                  ถ่ายรูปกิจกรรมเพื่อรับแต้มและเพิ่มแรงค์
+                </p>
               </div>
             </div>
-            <span className="text-sky-600 font-bold">→</span>
+            <ArrowRight
+              className="h-5 w-5 shrink-0 transition-transform group-hover:translate-x-1"
+              aria-hidden="true"
+            />
           </Link>
-        )}
 
-        <Link
-          href="/dashboard"
-          className="flex items-center justify-between bg-white hover:bg-slate-50 border border-slate-200 p-4 rounded-2xl shadow-sm transition"
-        >
-          <div className="flex items-center gap-3">
-            <div className="bg-teal-100 text-teal-600 p-2.5 rounded-xl">
-              <BarChart3 className="w-6 h-6" />
+          <Link
+            href="/rewards"
+            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-amber-300 hover:bg-amber-50/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 sm:p-5"
+          >
+            <div className="flex min-w-0 items-center gap-3.5">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-amber-800">
+                <Gift className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="font-bold text-slate-900">แลกของรางวัล</h3>
+                <p className="mt-1 text-sm leading-5 text-slate-600">
+                  ใช้แต้มแลกของที่ระลึกหรือคูปอง
+                </p>
+              </div>
             </div>
-            <div>
-              <p className="font-bold text-slate-800">สถิติโครงการ (Realtime)</p>
-              <p className="text-xs text-slate-500">ดูยอดลดคาร์บอนและกิจกรรมสด</p>
+            <ArrowRight
+              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-amber-700"
+              aria-hidden="true"
+            />
+          </Link>
+
+          {(user.role === 'watcher' || user.role === 'admin') && (
+            <Link
+              href="/watcher"
+              className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-sky-200 bg-sky-50 p-4 transition-colors hover:border-sky-300 hover:bg-sky-100/70 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:p-5"
+            >
+              <div className="flex min-w-0 items-center gap-3.5">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-700 text-white">
+                  <ShieldCheck className="h-6 w-6" aria-hidden="true" />
+                </span>
+                <div className="min-w-0">
+                  <h3 className="font-bold text-sky-950">เมนูทีม Watchers</h3>
+                  <p className="mt-1 text-sm leading-5 text-sky-800">
+                    บันทึกปริมาตรน้ำและตรวจความสะอาด
+                  </p>
+                </div>
+              </div>
+              <ArrowRight
+                className="h-5 w-5 shrink-0 text-sky-700 transition-transform group-hover:translate-x-1"
+                aria-hidden="true"
+              />
+            </Link>
+          )}
+
+          <Link
+            href="/dashboard"
+            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-teal-300 hover:bg-teal-50/50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:p-5"
+          >
+            <div className="flex min-w-0 items-center gap-3.5">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-100 text-teal-800">
+                <BarChart3 className="h-6 w-6" aria-hidden="true" />
+              </span>
+              <div className="min-w-0">
+                <h3 className="font-bold text-slate-900">สถิติโครงการ</h3>
+                <p className="mt-1 text-sm leading-5 text-slate-600">
+                  ดูยอดลดคาร์บอนและกิจกรรมล่าสุด
+                </p>
+              </div>
             </div>
-          </div>
-          <span className="text-slate-400">→</span>
-        </Link>
+            <ArrowRight
+              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-teal-700"
+              aria-hidden="true"
+            />
+          </Link>
+        </div>
       </section>
     </main>
   )
