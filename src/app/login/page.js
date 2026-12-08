@@ -3,6 +3,22 @@
 import { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Droplets,
+  Eye,
+  EyeOff,
+  GraduationCap,
+  KeyRound,
+  Leaf,
+  Loader2,
+  LockKeyhole,
+  LogIn,
+  Recycle,
+  ShieldCheck,
+  UserPlus,
+} from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -117,223 +133,365 @@ export default function LoginPage() {
   };
 
   const inputClass =
-    'w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 font-medium placeholder:text-slate-400 placeholder:font-normal text-base sm:text-sm focus:outline-none focus:border-emerald-600 focus:ring-2 focus:ring-emerald-500/20';
+    'w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-base font-medium text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 sm:text-sm';
 
   return (
-    <div className="min-h-screen bg-linear-to-b from-emerald-50 to-slate-100 flex items-center justify-center p-4">
-      <div className="w-full max-w-md bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
-        <div className="bg-emerald-600 p-6 text-center text-white">
-          <div className="w-14 h-14 bg-white/20 rounded-2xl flex items-center justify-center mx-auto mb-3 text-2xl">
-            💧
-          </div>
-          <h1 className="text-xl font-extrabold tracking-tight">Waste Liquid App</h1>
-          <p className="text-emerald-100 text-xs mt-1">
-            ระบบจัดการขยะและการเทแยกน้ำก่อนทิ้ง
-          </p>
-        </div>
+    <main className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-6 sm:px-6 sm:py-10 lg:grid lg:place-items-center">
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-emerald-100/70 blur-3xl" />
+      <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-teal-100/70 blur-3xl" />
 
-        {mode !== 'forgot' ? (
-          <div className="grid grid-cols-2 border-b border-slate-200 bg-slate-50 p-1.5 m-4 rounded-2xl">
-            <button
-              type="button"
-              onClick={() => switchMode('login')}
-              className={`py-2.5 text-xs font-bold rounded-xl transition ${
-                mode === 'login'
-                  ? 'bg-white text-emerald-700 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              เข้าสู่ระบบ
-            </button>
-            <button
-              type="button"
-              onClick={() => switchMode('register')}
-              className={`py-2.5 text-xs font-bold rounded-xl transition ${
-                mode === 'register'
-                  ? 'bg-white text-emerald-700 shadow-sm'
-                  : 'text-slate-500 hover:text-slate-700'
-              }`}
-            >
-              สมัครสมาชิกใหม่
-            </button>
-          </div>
-        ) : (
-          <div className="px-6 pt-5 pb-2">
-            <button
-              type="button"
-              onClick={() => switchMode('login')}
-              className="text-xs font-bold text-emerald-600 hover:text-emerald-700 hover:underline inline-flex items-center gap-1 mb-3"
-            >
-              &larr; กลับเข้าสู่ระบบ
-            </button>
-            <h2 className="text-base font-extrabold text-slate-800">ตั้งรหัสผ่านใหม่</h2>
-            <p className="text-xs text-slate-500 mt-0.5">
-              ยืนยันข้อมูลบัญชีเพื่อเปลี่ยนรหัสผ่าน
-            </p>
-          </div>
-        )}
+      <div className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-[2rem] border border-white bg-white shadow-2xl shadow-emerald-950/10 lg:min-h-[680px] lg:grid-cols-[0.95fr_1.05fr]">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 p-10 text-white lg:flex xl:p-12">
+          <div className="pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -right-12 top-36 h-48 w-48 rounded-full border border-white/10" />
+          <div className="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-emerald-400/10 blur-2xl" />
 
-        <form onSubmit={handleSubmit} className="px-6 pb-8 pt-2 space-y-4">
-          {successMsg && (
-            <div className="p-3.5 bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs rounded-xl font-bold flex items-center gap-2">
-              <span className="text-base">✅</span>
-              <span>{successMsg}</span>
-            </div>
-          )}
-
-          {errorMsg && (
-            <div className="p-3 bg-red-50 border border-red-200 text-red-600 text-xs rounded-xl font-medium">
-              {errorMsg}
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              รหัสนักศึกษา / ชื่อบัญชีผู้ใช้ (Username)
-            </label>
-            <input
-              type="text"
-              value={username}
-              onChange={(e) => setUsername(e.target.value)}
-              placeholder="เช่น 663020123-4 หรือ watcher01"
-              className={inputClass}
-            />
-          </div>
-
-          {(mode === 'register' || mode === 'forgot') && (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                {mode === 'forgot'
-                  ? 'ชื่อ-นามสกุลที่เคยลงทะเบียนไว้ (เพื่อยืนยันตัวตน)'
-                  : 'ชื่อ-นามสกุล (ที่จะแสดงบนระบบ)'}
-              </label>
-              <input
-                type="text"
-                value={displayName}
-                onChange={(e) => setDisplayName(e.target.value)}
-                placeholder="เช่น สมชาย ใจดี"
-                className={inputClass}
-              />
-            </div>
-          )}
-
-          <div>
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              {mode === 'forgot' ? 'รหัสผ่านใหม่ (New Password)' : 'รหัสผ่าน (Password)'}
-            </label>
-            <div className="relative">
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder={
-                  mode === 'login'
-                    ? 'กรอกรหัสผ่านของคุณ'
-                    : 'ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร'
-                }
-                className={`${inputClass} pr-16`}
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-bold text-slate-500 hover:text-slate-700"
-              >
-                {showPassword ? 'ซ่อน' : 'แสดง'}
-              </button>
-            </div>
-
-            {mode === 'login' && (
-              <div className="flex justify-end mt-1.5">
-                <button
-                  type="button"
-                  onClick={() => switchMode('forgot')}
-                  className="text-xs font-semibold text-emerald-600 hover:text-emerald-700 hover:underline"
-                >
-                  ลืมรหัสผ่าน?
-                </button>
-              </div>
-            )}
-          </div>
-
-          {(mode === 'register' || mode === 'forgot') && (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                {mode === 'forgot' ? 'ยืนยันรหัสผ่านใหม่' : 'ยืนยันรหัสผ่าน (Confirm Password)'}
-              </label>
-              <input
-                type={showPassword ? 'text' : 'password'}
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="กรอกรหัสผ่านอีกครั้ง"
-                className={inputClass}
-              />
-            </div>
-          )}
-
-          {mode === 'register' && (
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                เลือกตำแหน่งผู้ใช้งาน
-              </label>
-              <div className="grid grid-cols-3 gap-2">
-                {[
-                  { id: 'user', label: 'นักศึกษา', icon: '🎓' },
-                  { id: 'watcher', label: 'ผู้ตรวจจุด', icon: '🔍' },
-                  { id: 'admin', label: 'แอดมิน', icon: '🛡️' },
-                ].map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setRole(item.id)}
-                    className={`p-3 rounded-xl border text-center transition ${
-                      role === item.id
-                        ? 'border-emerald-600 bg-emerald-50 text-emerald-700 font-bold'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    <div className="text-lg mb-1">{item.icon}</div>
-                    <div className="text-xs">{item.label}</div>
-                  </button>
-                ))}
+          <div className="relative">
+            <div className="flex items-center gap-3">
+              <span className="grid h-12 w-12 place-items-center rounded-2xl border border-white/20 bg-white/10">
+                <Droplets className="h-6 w-6 text-emerald-100" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-bold tracking-tight">Waste Liquid App</p>
+                <p className="text-xs text-emerald-200">Zero Liquid Waste</p>
               </div>
             </div>
-          )}
 
-          {((mode === 'register' && (role === 'watcher' || role === 'admin')) ||
-            (mode === 'forgot' && needStaffPasscode)) && (
-            <div className="bg-amber-50 border border-amber-200 p-3.5 rounded-xl space-y-1.5">
-              <label className="block text-xs font-bold text-amber-800">
-                รหัสยืนยันตำแหน่งเจ้าหน้าที่ (Watcher / Admin)
-              </label>
-              <input
-                type="password"
-                value={passcode}
-                onChange={(e) => setPasscode(e.target.value)}
-                placeholder="กรอกรหัสยืนยันสิทธิ์จากทีมงาน"
-                className="w-full px-3.5 py-2.5 bg-white text-slate-900 font-medium placeholder:text-slate-400 rounded-lg border border-amber-300 text-base sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500"
-              />
-              <p className="text-[11px] text-amber-700">
-                * สำหรับทดสอบ: ผู้ตรวจใช้ <code className="font-bold">WATCHER2026</code> / แอดมินใช้{' '}
-                <code className="font-bold">ADMIN2026</code>
+            <div className="mt-20 max-w-sm">
+              <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-emerald-300/20 bg-white/10 px-3 py-1.5 text-xs font-semibold text-emerald-100">
+                <Leaf className="h-3.5 w-3.5" aria-hidden="true" />
+                เริ่มต้นการเปลี่ยนแปลงได้ทุกวัน
+              </p>
+              <h2 className="text-4xl font-extrabold leading-tight tracking-tight xl:text-5xl">
+                แยกวันนี้
+                <br />
+                เพื่อโลกที่ดีขึ้น
+              </h2>
+              <p className="mt-5 text-sm leading-7 text-emerald-100/90">
+                บันทึกการเทแยกน้ำ สะสมแต้ม และติดตามผลลัพธ์ของการร่วมกันลดขยะ
               </p>
             </div>
+          </div>
+
+          <div className="relative space-y-3">
+            {[
+              { icon: Recycle, label: 'จัดการขยะอย่างถูกวิธี' },
+              { icon: CheckCircle2, label: 'ติดตามผลกระทบได้แบบเรียลไทม์' },
+              { icon: ShieldCheck, label: 'บัญชีผู้ใช้แยกตามบทบาท' },
+            ].map((feature) => {
+              const Icon = feature.icon;
+              return (
+                <div key={feature.label} className="flex items-center gap-3 text-sm text-emerald-50">
+                  <Icon className="h-4 w-4 text-emerald-300" aria-hidden="true" />
+                  {feature.label}
+                </div>
+              );
+            })}
+            <p className="pt-4 text-[11px] text-emerald-200/70">
+              ระบบจัดการขยะและการเทแยกน้ำก่อนทิ้ง
+            </p>
+          </div>
+        </aside>
+
+        <section className="px-5 py-7 sm:px-9 sm:py-9 lg:px-11 lg:py-12">
+          <div className="mb-7 flex items-center gap-3 lg:hidden">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
+              <Droplets className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <p className="font-bold tracking-tight text-slate-900">Waste Liquid App</p>
+              <p className="text-xs text-slate-500">Zero Liquid Waste</p>
+            </div>
+          </div>
+
+          <div className="mb-6">
+            {mode === 'forgot' && (
+              <button
+                type="button"
+                onClick={() => switchMode('login')}
+                className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+              >
+                <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+                กลับเข้าสู่ระบบ
+              </button>
+            )}
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+              {mode === 'login'
+                ? 'ยินดีต้อนรับกลับ'
+                : mode === 'register'
+                ? 'เริ่มต้นใช้งาน'
+                : 'กู้คืนการเข้าถึง'}
+            </p>
+            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+              {mode === 'login'
+                ? 'เข้าสู่ระบบ'
+                : mode === 'register'
+                ? 'สร้างบัญชีใหม่'
+                : 'ตั้งรหัสผ่านใหม่'}
+            </h1>
+            <p className="mt-2 text-sm leading-6 text-slate-500">
+              {mode === 'login'
+                ? 'เข้าสู่ระบบเพื่อบันทึกกิจกรรมและติดตามคะแนนของคุณ'
+                : mode === 'register'
+                ? 'กรอกข้อมูลเพื่อเข้าร่วมโครงการ Zero Liquid Waste'
+                : 'ยืนยันข้อมูลบัญชีเพื่อเปลี่ยนรหัสผ่าน'}
+            </p>
+          </div>
+
+          {mode !== 'forgot' && (
+            <div
+              className="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1.5"
+              role="group"
+              aria-label="เลือกการเข้าสู่ระบบหรือสมัครสมาชิก"
+            >
+              <button
+                type="button"
+                aria-pressed={mode === 'login'}
+                onClick={() => switchMode('login')}
+                className={`min-h-11 rounded-xl px-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                  mode === 'login'
+                    ? 'bg-white text-emerald-800 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                เข้าสู่ระบบ
+              </button>
+              <button
+                type="button"
+                aria-pressed={mode === 'register'}
+                onClick={() => switchMode('register')}
+                className={`min-h-11 rounded-xl px-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                  mode === 'register'
+                    ? 'bg-white text-emerald-800 shadow-sm'
+                    : 'text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                สมัครสมาชิก
+              </button>
+            </div>
           )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="w-full py-3.5 bg-emerald-600 hover:bg-emerald-700 disabled:bg-slate-300 text-white font-bold text-sm rounded-xl shadow-md transition mt-2"
-          >
-            {submitting
-              ? 'กำลังดำเนินการ...'
-              : mode === 'login'
-              ? 'เข้าสู่ระบบ'
-              : mode === 'register'
-              ? 'ยืนยันการสมัครสมาชิก'
-              : 'บันทึกรหัสผ่านใหม่'}
-          </button>
-        </form>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {successMsg && (
+              <div
+                className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-800"
+                role="status"
+              >
+                <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
+            {errorMsg && (
+              <div
+                className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-700"
+                role="alert"
+              >
+                {errorMsg}
+              </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="username"
+                className="mb-1.5 block text-sm font-semibold text-slate-700"
+              >
+                รหัสนักศึกษา / ชื่อบัญชีผู้ใช้
+              </label>
+              <input
+                id="username"
+                type="text"
+                autoComplete="username"
+                value={username}
+                onChange={(e) => setUsername(e.target.value)}
+                placeholder="เช่น 663020123-4 หรือ watcher01"
+                className={inputClass}
+              />
+            </div>
+
+            {(mode === 'register' || mode === 'forgot') && (
+              <div>
+                <label
+                  htmlFor="display-name"
+                  className="mb-1.5 block text-sm font-semibold text-slate-700"
+                >
+                  {mode === 'forgot'
+                    ? 'ชื่อ-นามสกุลที่เคยลงทะเบียนไว้ (เพื่อยืนยันตัวตน)'
+                    : 'ชื่อ-นามสกุลที่ต้องการแสดง'}
+                </label>
+                <input
+                  id="display-name"
+                  type="text"
+                  autoComplete="name"
+                  value={displayName}
+                  onChange={(e) => setDisplayName(e.target.value)}
+                  placeholder="เช่น สมชาย ใจดี"
+                  className={inputClass}
+                />
+              </div>
+            )}
+
+            <div>
+              <label
+                htmlFor="password"
+                className="mb-1.5 block text-sm font-semibold text-slate-700"
+              >
+                {mode === 'forgot' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}
+              </label>
+              <div className="relative">
+                <input
+                  id="password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  placeholder={
+                    mode === 'login'
+                      ? 'กรอกรหัสผ่านของคุณ'
+                      : 'ตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร'
+                  }
+                  className={`${inputClass} pr-20`}
+                />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword(!showPassword)}
+                  aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
+                  aria-pressed={showPassword}
+                  className="absolute right-2 top-1/2 inline-flex min-h-10 -translate-y-1/2 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-700"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {showPassword ? 'ซ่อน' : 'แสดง'}
+                </button>
+              </div>
+
+              {mode === 'login' && (
+                <div className="mt-2 flex justify-end">
+                  <button
+                    type="button"
+                    onClick={() => switchMode('forgot')}
+                    className="rounded-md text-sm font-semibold text-emerald-700 transition hover:text-emerald-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                  >
+                    ลืมรหัสผ่าน?
+                  </button>
+                </div>
+              )}
+            </div>
+
+            {(mode === 'register' || mode === 'forgot') && (
+              <div>
+                <label
+                  htmlFor="confirm-password"
+                  className="mb-1.5 block text-sm font-semibold text-slate-700"
+                >
+                  {mode === 'forgot' ? 'ยืนยันรหัสผ่านใหม่' : 'ยืนยันรหัสผ่าน'}
+                </label>
+                <input
+                  id="confirm-password"
+                  type={showPassword ? 'text' : 'password'}
+                  autoComplete="new-password"
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="กรอกรหัสผ่านอีกครั้ง"
+                  className={inputClass}
+                />
+              </div>
+            )}
+
+            {mode === 'register' && (
+              <fieldset>
+                <legend className="mb-2 block text-sm font-semibold text-slate-700">
+                  เลือกตำแหน่งผู้ใช้งาน
+                </legend>
+                <div className="grid grid-cols-3 gap-2">
+                  {[
+                    { id: 'user', label: 'นักศึกษา', Icon: GraduationCap },
+                    { id: 'watcher', label: 'ผู้ตรวจจุด', Icon: Eye },
+                    { id: 'admin', label: 'แอดมิน', Icon: ShieldCheck },
+                  ].map(({ id, label, Icon }) => (
+                    <button
+                      key={id}
+                      type="button"
+                      aria-pressed={role === id}
+                      onClick={() => setRole(id)}
+                      className={`flex min-h-[76px] flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
+                        role === id
+                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50'
+                      }`}
+                    >
+                      <Icon className="h-5 w-5" aria-hidden="true" />
+                      <span className="text-xs font-semibold">{label}</span>
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
+            {((mode === 'register' && (role === 'watcher' || role === 'admin')) ||
+              (mode === 'forgot' && needStaffPasscode)) && (
+              <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+                <label
+                  htmlFor="staff-passcode"
+                  className="block text-sm font-semibold text-amber-900"
+                >
+                  รหัสยืนยันตำแหน่งเจ้าหน้าที่ (Watcher / Admin)
+                </label>
+                <div className="relative">
+                  <LockKeyhole
+                    className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700"
+                    aria-hidden="true"
+                  />
+                  <input
+                    id="staff-passcode"
+                    type="password"
+                    autoComplete="off"
+                    value={passcode}
+                    onChange={(e) => setPasscode(e.target.value)}
+                    placeholder="กรอกรหัสยืนยันสิทธิ์จากทีมงาน"
+                    className="w-full rounded-xl border border-amber-300 bg-white py-3 pl-10 pr-4 text-base font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 sm:text-sm"
+                  />
+                </div>
+                <p className="text-xs leading-5 text-amber-800">
+                  * สำหรับทดสอบ: ผู้ตรวจใช้ <code className="font-bold">WATCHER2026</code> / แอดมินใช้{' '}
+                  <code className="font-bold">ADMIN2026</code>
+                </p>
+              </div>
+            )}
+
+            <button
+              type="submit"
+              disabled={submitting}
+              className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-700/15 transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+            >
+              {submitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  กำลังดำเนินการ...
+                </>
+              ) : (
+                <>
+                  {mode === 'login' ? (
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                  ) : mode === 'register' ? (
+                    <UserPlus className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <KeyRound className="h-4 w-4" aria-hidden="true" />
+                  )}
+                  {mode === 'login'
+                    ? 'เข้าสู่ระบบ'
+                    : mode === 'register'
+                    ? 'ยืนยันการสมัครสมาชิก'
+                    : 'บันทึกรหัสผ่านใหม่'}
+                </>
+              )}
+            </button>
+          </form>
+        </section>
       </div>
-    </div>
+    </main>
   );
 }
