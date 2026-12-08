@@ -115,23 +115,76 @@ export default function HomePage() {
       </header>
 
       <section className="mx-auto -mt-4 max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="bg-white rounded-2xl p-4 shadow-sm border border-slate-100">
-          <div className="flex justify-between items-center text-xs mb-2">
-            <span className="font-semibold text-slate-700 flex items-center gap-1">
-              <Award className="w-4 h-4 text-emerald-600" />
-              แต้มสะสมตลอดกาล: {user.lifetime_points || 0} pts
-            </span>
-            {nextRank ? (
-              <span className="text-slate-500">อีก {pointsToNext} pts สู่ {nextRank.name}</span>
-            ) : (
-              <span className="text-amber-600 font-bold">แรงค์สูงสุดแล้ว!</span>
-            )}
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/50 sm:p-6">
+          <div className="flex flex-wrap items-start justify-between gap-4">
+            <div className="flex items-center gap-3">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
+                <Award className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-bold text-slate-900">ความก้าวหน้าของแรงค์</h2>
+                <p className="mt-0.5 text-sm text-slate-500">แต้มสะสมตลอดกาล</p>
+              </div>
+            </div>
+            <p className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold tabular-nums text-slate-700">
+              {user.lifetime_points || 0} pts
+            </p>
           </div>
-          <div className="w-full bg-slate-100 h-2.5 rounded-full overflow-hidden">
+
+          <div className="mt-5 grid grid-cols-2 gap-3">
+            <div className="min-w-0 rounded-2xl bg-slate-50 p-3.5">
+              <p className="text-xs font-medium text-slate-500">แรงค์ปัจจุบัน</p>
+              <p className={`mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${currentRank.bg} ${currentRank.color}`}>
+                <span aria-hidden="true">{currentRank.badge}</span>
+                <span className="break-words">{currentRank.name}</span>
+              </p>
+            </div>
+            <div className="min-w-0 rounded-2xl bg-slate-50 p-3.5 text-right">
+              <p className="text-xs font-medium text-slate-500">
+                {nextRank ? 'แรงค์ถัดไป' : 'สถานะ'}
+              </p>
+              {nextRank ? (
+                <p className={`mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${nextRank.bg} ${nextRank.color}`}>
+                  <span aria-hidden="true">{nextRank.badge}</span>
+                  <span className="break-words">{nextRank.name}</span>
+                </p>
+              ) : (
+                <p className="mt-1.5 inline-flex items-center rounded-full bg-amber-100 px-2.5 py-1 text-xs font-bold text-amber-800">
+                  แรงค์สูงสุดแล้ว
+                </p>
+              )}
+            </div>
+          </div>
+
+          <div className="mt-5">
+            <div className="flex flex-col gap-1.5 text-sm sm:flex-row sm:items-center sm:justify-between">
+              <p className="font-semibold text-slate-800">
+                {nextRank ? `อีก ${pointsToNext} pts สู่ ${nextRank.name}` : 'คุณถึงแรงค์สูงสุดแล้ว'}
+              </p>
+              <p className="text-xs font-bold tabular-nums text-emerald-800">{progress}%</p>
+            </div>
             <div
-              className="bg-emerald-500 h-full rounded-full transition-all duration-500"
-              style={{ width: `${progress}%` }}
-            />
+              role="progressbar"
+              aria-label="ความคืบหน้าของแรงค์"
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-valuenow={progress}
+              aria-valuetext={
+                nextRank
+                  ? `${progress}% และอีก ${pointsToNext} แต้มสู่แรงค์ ${nextRank.name}`
+                  : 'ถึงแรงค์สูงสุดแล้ว'
+              }
+              className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100"
+            >
+              <div
+                className="h-full rounded-full bg-linear-to-r from-emerald-500 to-teal-500 transition-[width] duration-500 motion-reduce:transition-none"
+                style={{ width: `${progress}%` }}
+              />
+            </div>
+            <div className="mt-2 flex justify-between text-xs tabular-nums text-slate-500">
+              <span>{currentRank.minPoints} pts</span>
+              <span>{nextRank ? `${nextRank.minPoints} pts` : 'แรงค์สูงสุด'}</span>
+            </div>
           </div>
         </div>
       </section>
