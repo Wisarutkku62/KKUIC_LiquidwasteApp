@@ -1,7 +1,15 @@
 'use client';
 
-import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import {
+  ArrowLeft,
+  Droplets,
+  Leaf,
+  LoaderCircle,
+  ShieldAlert,
+  ShieldCheck,
+} from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 
@@ -26,15 +34,7 @@ export default function WatcherAuditPage() {
 
   const hasAccess = user?.role === 'watcher' || user?.role === 'admin';
 
-  useEffect(() => {
-    if (!authLoading && !user) {
-      router.push('/login');
-    } else if (hasAccess) {
-      fetchRecentAudits();
-    }
-  }, [authLoading, user, hasAccess]);
-
-  const fetchRecentAudits = async () => {
+  const fetchRecentAudits = useCallback(async () => {
     setLoadingAudits(true);
     try {
       const { data, error } = await supabase
@@ -50,7 +50,15 @@ export default function WatcherAuditPage() {
     } finally {
       setLoadingAudits(false);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!authLoading && !user) {
+      router.push('/login');
+    } else if (hasAccess) {
+      fetchRecentAudits();
+    }
+  }, [authLoading, fetchRecentAudits, hasAccess, router, user]);
 
   const calculatedCo2 = useMemo(() => {
     const pet = parseFloat(petKg) || 0;
@@ -105,70 +113,119 @@ export default function WatcherAuditPage() {
 
   if (authLoading || !user) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4 text-slate-500 text-sm">
-        กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...
-      </div>
+      <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-4">
+        <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-white px-5 py-4 text-sm font-medium text-slate-600 shadow-sm">
+          <LoaderCircle className="h-5 w-5 animate-spin text-sky-700" aria-hidden="true" />
+          <span role="status">กำลังตรวจสอบสิทธิ์การเข้าใช้งาน...</span>
+        </div>
+      </main>
     );
   }
 
   if (!hasAccess) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center p-4">
-        <div className="max-w-sm w-full bg-white rounded-2xl p-6 text-center shadow-sm border border-slate-100">
-          <div className="text-3xl mb-3">🔒</div>
-          <h2 className="font-bold text-slate-800 text-base mb-1">เฉพาะทีมงาน Watcher</h2>
-          <p className="text-xs text-slate-500 mb-5">
+      <main className="flex min-h-dvh items-center justify-center bg-slate-50 p-4">
+        <section className="w-full max-w-md rounded-3xl border border-slate-200 bg-white p-7 text-center shadow-xl shadow-slate-200/50">
+          <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-amber-50 text-amber-700">
+            <ShieldAlert className="h-7 w-7" aria-hidden="true" />
+          </span>
+          <p className="mt-5 text-xs font-bold uppercase tracking-[0.16em] text-amber-700">
+            Restricted access
+          </p>
+          <h1 className="mt-2 text-xl font-extrabold text-slate-900">
+            เฉพาะทีมงาน Watcher
+          </h1>
+          <p className="mt-2 text-sm leading-6 text-slate-600">
             บัญชีของคุณ (สิทธิ์: {user.role || 'user'}) ไม่มีสิทธิ์เข้าถึงหน้าบันทึกการตรวจจุดทิ้งขยะ
           </p>
           <button
             type="button"
             onClick={() => router.push('/')}
-            className="w-full py-2.5 bg-slate-800 text-white text-xs font-bold rounded-xl"
+            className="mt-6 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-sm font-bold text-white transition hover:bg-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-slate-900"
           >
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             กลับหน้าหลัก
           </button>
-        </div>
-      </div>
+        </section>
+      </main>
     );
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 p-4 pb-20">
-      <div className="max-w-md mx-auto space-y-6">
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-6">
-          <div className="flex items-center justify-between mb-5">
+    <main className="min-h-dvh bg-slate-50 px-4 pb-12 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-6xl pt-4 sm:pt-8">
+        <header className="relative overflow-hidden rounded-b-[2rem] bg-linear-to-br from-sky-900 via-sky-800 to-cyan-700 px-5 py-6 text-white shadow-xl shadow-sky-950/10 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border border-white/10" />
+          <div className="relative flex flex-wrap items-center justify-between gap-4">
             <button
               type="button"
               onClick={() => router.push('/')}
-              className="text-slate-500 hover:text-slate-800 text-sm font-medium"
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 text-sm font-semibold text-sky-50 transition hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              &larr; กลับหน้าหลัก
+              <ArrowLeft className="h-4 w-4" aria-hidden="true" />
+              กลับหน้าหลัก
             </button>
-            <span className="text-xs bg-sky-100 text-sky-700 px-2.5 py-1 rounded-full font-bold">
-              Watcher Audit
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-2 text-xs font-bold text-sky-50">
+              <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+              WATCHER AUDIT
             </span>
           </div>
 
-          <h1 className="text-lg font-bold text-slate-800 mb-1">บันทึกผลตรวจจุดคัดแยก</h1>
-          <p className="text-xs text-slate-500 mb-5">
-            ผู้ตรวจ: <span className="font-semibold text-slate-700">{user.display_name || 'เจ้าหน้าที่'}</span>
-          </p>
+          <div className="relative mt-8 grid gap-6 sm:mt-10 sm:grid-cols-[1fr_auto] sm:items-end">
+            <div>
+              <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-200">
+                <Leaf className="h-4 w-4" aria-hidden="true" />
+                Station quality · Project impact
+              </p>
+              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+                ตรวจจุดคัดแยก
+              </h1>
+              <p className="mt-2 max-w-xl text-sm leading-6 text-sky-100">
+                บันทึกปริมาณน้ำ ความสะอาด และวัสดุรีไซเคิลในแต่ละจุด
+              </p>
+            </div>
+            <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 text-sky-100">
+                <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="text-xs text-sky-100">ผู้ตรวจประจำรายการ</p>
+                <p className="mt-0.5 max-w-48 truncate text-sm font-bold text-white">
+                  {user.display_name || 'เจ้าหน้าที่'}
+                </p>
+              </div>
+            </div>
+          </div>
+        </header>
+
+        <div className="mt-5 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
+          <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 sm:p-6">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-sky-50 text-sky-800">
+                <Droplets className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <h2 className="font-bold text-slate-900">ข้อมูลการตรวจวัด</h2>
+                <p className="mt-0.5 text-xs text-slate-500">กรอกผลตรวจของจุดคัดแยก</p>
+              </div>
+            </div>
 
           {errorMsg && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 text-sm rounded-xl">
+            <div className="mb-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               {errorMsg}
             </div>
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label htmlFor="watcher-station" className="mb-1.5 block text-sm font-semibold text-slate-700">
                 1. จุดคัดแยกที่เข้าตรวจ (Station)
               </label>
               <select
+                id="watcher-station"
                 value={stationId}
                 onChange={(e) => setStationId(e.target.value)}
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-800 transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
               >
                 {stations.map((st) => (
                   <option key={st.id} value={st.id}>
@@ -179,86 +236,96 @@ export default function WatcherAuditPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label htmlFor="watcher-liquid-liters" className="mb-1.5 block text-sm font-semibold text-slate-700">
                 2. ปริมาณน้ำที่เทแยกได้รวม (ลิตร)
               </label>
               <input
+                id="watcher-liquid-liters"
                 type="number"
                 step="0.1"
                 min="0"
+                inputMode="decimal"
                 placeholder="เช่น 12.5"
                 value={liquidLiters}
                 onChange={(e) => setLiquidLiters(e.target.value)}
                 required
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="min-h-12 w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 text-sm text-slate-800 transition placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
               />
             </div>
 
-            <div className="bg-slate-50 p-3.5 rounded-xl border border-slate-200/80 space-y-3">
-              <label className="block text-xs font-bold text-slate-700">
+            <fieldset className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5">
+              <legend className="px-1 text-sm font-semibold text-slate-700">
                 3. น้ำหนักบรรจุภัณฑ์สะอาดที่คัดแยกได้ (กิโลกรัม)
-              </label>
+              </legend>
 
-              <div className="grid grid-cols-3 gap-2">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <span className="block text-[11px] text-slate-500 mb-1">ขวดใส (PET)</span>
+                  <label htmlFor="watcher-pet-kg" className="mb-1 block text-xs font-medium text-slate-600">ขวดใส (PET)</label>
                   <input
+                    id="watcher-pet-kg"
                     type="number"
                     step="0.01"
                     min="0"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={petKg}
                     onChange={(e) => setPetKg(e.target.value)}
-                    className="w-full p-2 bg-white border border-slate-200 rounded-lg text-sm text-center"
+                    className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 transition placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                   />
                 </div>
 
                 <div>
-                  <span className="block text-[11px] text-slate-500 mb-1">แก้วพลาสติก (PP)</span>
+                  <label htmlFor="watcher-pp-kg" className="mb-1 block text-xs font-medium text-slate-600">แก้วพลาสติก (PP)</label>
                   <input
+                    id="watcher-pp-kg"
                     type="number"
                     step="0.01"
                     min="0"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={ppKg}
                     onChange={(e) => setPpKg(e.target.value)}
-                    className="w-full p-2 bg-white border border-slate-200 rounded-lg text-sm text-center"
+                    className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 transition placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                   />
                 </div>
 
                 <div>
-                  <span className="block text-[11px] text-slate-500 mb-1">กระป๋อง (Alu)</span>
+                  <label htmlFor="watcher-aluminum-kg" className="mb-1 block text-xs font-medium text-slate-600">กระป๋อง (Alu)</label>
                   <input
+                    id="watcher-aluminum-kg"
                     type="number"
                     step="0.01"
                     min="0"
+                    inputMode="decimal"
                     placeholder="0.00"
                     value={aluminumKg}
                     onChange={(e) => setAluminumKg(e.target.value)}
-                    className="w-full p-2 bg-white border border-slate-200 rounded-lg text-sm text-center"
+                    className="min-h-11 w-full rounded-lg border border-slate-200 bg-white px-3 text-sm text-slate-800 transition placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
                   />
                 </div>
               </div>
 
-              <div className="pt-2 border-t border-slate-200 flex items-center justify-between text-xs">
+              <div className="flex items-center justify-between gap-3 border-t border-slate-200 pt-3 text-sm">
                 <span className="text-slate-500">ลดการปล่อยก๊าซเรือนกระจกได้:</span>
-                <span className="font-extrabold text-emerald-600">
+                <output aria-live="polite" className="shrink-0 font-extrabold text-emerald-700">
                   {calculatedCo2.toLocaleString()} kgCO2e
-                </span>
+                </output>
               </div>
-            </div>
+            </fieldset>
 
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+            <fieldset>
+              <legend className="mb-1.5 text-sm font-semibold text-slate-700">
                 4. คะแนนความสะอาดและความเรียบร้อยของจุดทิ้ง (1 - 5)
-              </label>
+              </legend>
               <div className="grid grid-cols-5 gap-2">
                 {[1, 2, 3, 4, 5].map((score) => (
                   <button
                     key={score}
                     type="button"
+                    aria-label={`คะแนน ${score} จาก 5`}
+                    aria-pressed={cleanlinessScore === score}
                     onClick={() => setCleanlinessScore(score)}
-                    className={`py-2.5 rounded-xl text-sm font-bold border transition ${
+                    className={`min-h-12 rounded-xl border text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 ${
                       cleanlinessScore === score
                         ? 'bg-sky-600 text-white border-sky-600 shadow-sm'
                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
@@ -268,32 +335,43 @@ export default function WatcherAuditPage() {
                   </button>
                 ))}
               </div>
-            </div>
+            </fieldset>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              <label htmlFor="watcher-notes" className="mb-1.5 block text-sm font-semibold text-slate-700">
                 5. หมายเหตุ / ปัญหาที่พบ (ถ้ามี)
               </label>
               <textarea
+                id="watcher-notes"
                 rows={2}
                 placeholder="เช่น ถังน้ำใกล้เต็ม, พบขยะปนเปื้อนเล็กน้อย..."
                 value={notes}
                 onChange={(e) => setNotes(e.target.value)}
-                className="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-sky-500"
+                className="w-full rounded-xl border border-slate-200 bg-slate-50 p-3.5 text-sm text-slate-800 transition placeholder:text-slate-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700"
               />
             </div>
 
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-3.5 bg-sky-600 hover:bg-sky-700 disabled:bg-slate-300 text-white font-bold rounded-xl shadow-md transition"
+              className="inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-sky-800 px-4 text-sm font-bold text-white shadow-sm transition hover:bg-sky-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-800 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:text-slate-600 disabled:shadow-none"
             >
-              {loading ? 'กำลังบันทึกผลตรวจ...' : 'บันทึกผลการตรวจสอบ'}
+              {loading ? (
+                <>
+                  <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  กำลังบันทึกผลตรวจ...
+                </>
+              ) : (
+                <>
+                  <ClipboardCheck className="h-4 w-4" aria-hidden="true" />
+                  บันทึกผลการตรวจสอบ
+                </>
+              )}
             </button>
           </form>
-        </div>
+          </section>
 
-        <div className="bg-white rounded-2xl shadow-sm border border-slate-100 p-5">
+        <section className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 sm:p-6">
           <div className="flex items-center justify-between mb-4">
             <h2 className="text-sm font-bold text-slate-800">ประวัติการตรวจล่าสุด</h2>
             <span className="text-xs text-slate-400">10 รายการล่าสุด</span>
@@ -351,8 +429,9 @@ export default function WatcherAuditPage() {
               })}
             </div>
           )}
-        </div>
+        </section>
       </div>
-    </div>
+      </div>
+    </main>
   );
 }
