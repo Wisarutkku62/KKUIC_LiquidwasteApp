@@ -66,75 +66,73 @@ export default function HomePage() {
       <header className="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-950/10 dark:border-b dark:border-emerald-900/50 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />
         <div className="relative mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)] lg:items-end">
-            <div className="flex min-w-0 items-start justify-between gap-3">
-              <Link
-                href="/profile"
-                className="group flex min-w-0 items-center gap-4 rounded-2xl transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
-                title="ดูโปรไฟล์ของฉัน"
-              >
-                <img
-                  src={avatarUrl}
-                  alt={`รูปโปรไฟล์ของ ${user.display_name || 'สมาชิก'}`}
-                  className="h-16 w-16 shrink-0 rounded-2xl border-2 border-white/80 bg-white object-cover shadow-md transition-transform duration-200 group-hover:scale-105 sm:h-20 sm:w-20"
-                />
-                <div className="min-w-0">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="text-sm font-medium text-emerald-100">แดชบอร์ดของคุณ</p>
-                    <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${roleLabel.badge}`}>
-                      {roleLabel.text}
-                    </span>
-                  </div>
-                  <h1 className="mt-1 truncate text-xl font-extrabold tracking-tight group-hover:underline sm:text-2xl">
-                    {user.display_name || 'สมาชิก'}
-                  </h1>
-                  <span
-                    className={`mt-2 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${currentRank.bg} ${currentRank.color}`}
-                  >
-                    {currentRank.badge} {currentRank.name}
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,0.85fr)_auto] lg:items-center lg:gap-x-6">
+            <Link
+              href="/profile"
+              className="group order-1 flex min-w-0 items-center gap-4 rounded-2xl transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+              title="ดูโปรไฟล์ของฉัน"
+            >
+              <img
+                src={avatarUrl}
+                alt={`รูปโปรไฟล์ของ ${user.display_name || 'สมาชิก'}`}
+                className="h-16 w-16 shrink-0 rounded-2xl border-2 border-white/80 bg-white object-cover shadow-md transition-transform duration-200 group-hover:scale-105 sm:h-20 sm:w-20"
+              />
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="text-sm font-medium text-emerald-100">แดชบอร์ดของคุณ</p>
+                  <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${roleLabel.badge}`}>
+                    {roleLabel.text}
                   </span>
                 </div>
+                <h1 className="mt-1 truncate text-xl font-extrabold tracking-tight group-hover:underline sm:text-2xl">
+                  {user.display_name || 'สมาชิก'}
+                </h1>
+                <span
+                  className={`mt-2 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${currentRank.bg} ${currentRank.color}`}
+                >
+                  {currentRank.badge} {currentRank.name}
+                </span>
+              </div>
+            </Link>
+
+            <div className="order-2 flex shrink-0 items-center justify-end gap-2 lg:order-3">
+              <button
+                type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}
+                title={theme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                ) : (
+                  <Moon className="h-4 w-4" aria-hidden="true" />
+                )}
+              </button>
+
+              <Link
+                href="/profile"
+                aria-label="โปรไฟล์ของฉัน"
+                title="โปรไฟล์ของฉัน"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+              >
+                <User className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">โปรไฟล์</span>
               </Link>
 
-              <div className="flex shrink-0 items-center gap-2">
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  aria-label={theme === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}
-                  title={theme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}
-                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
-                >
-                  {theme === 'dark' ? (
-                    <Sun className="h-4 w-4 text-amber-300" aria-hidden="true" />
-                  ) : (
-                    <Moon className="h-4 w-4" aria-hidden="true" />
-                  )}
-                </button>
-
-                <Link
-                  href="/profile"
-                  aria-label="โปรไฟล์ของฉัน"
-                  title="โปรไฟล์ของฉัน"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
-                >
-                  <User className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">โปรไฟล์</span>
-                </Link>
-
-                <button
-                  type="button"
-                  onClick={logout}
-                  aria-label="ออกจากระบบ"
-                  title="ออกจากระบบ"
-                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
-                >
-                  <LogOut className="h-4 w-4" aria-hidden="true" />
-                  <span className="hidden sm:inline">ออก</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={logout}
+                aria-label="ออกจากระบบ"
+                title="ออกจากระบบ"
+                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+                <span className="hidden sm:inline">ออก</span>
+              </button>
             </div>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="order-3 col-span-2 grid grid-cols-2 gap-3 lg:order-2 lg:col-span-1">
               <div className="rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-sm">
                 <div className="flex items-center gap-2 text-sm text-emerald-50">
                   <Coins className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
@@ -159,7 +157,7 @@ export default function HomePage() {
         </div>
       </header>
 
-      <section className="mx-auto -mt-4 max-w-5xl px-4 sm:px-6 lg:px-8">
+      <section className="mx-auto mt-5 max-w-5xl px-4 sm:mt-6 sm:px-6 lg:px-8">
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/50 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
