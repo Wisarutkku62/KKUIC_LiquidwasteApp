@@ -14,6 +14,9 @@ import {
   Recycle,
   Sparkles,
   BarChart3,
+  History,
+  QrCode,
+  MapPin,
 } from 'lucide-react';
 
 const CARBON_FACTOR_PER_LITER = 0.28;
@@ -122,6 +125,18 @@ export default function DashboardPage() {
       fetchDashboardData(user);
     }
   }, [user, authLoading, router, fetchDashboardData]);
+
+  const formatThaiDateTime = (dateString) => {
+    if (!dateString) return 'ไม่ระบุเวลา';
+    const d = new Date(dateString);
+    return d.toLocaleDateString('th-TH', {
+      day: 'numeric',
+      month: 'short',
+      year: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit',
+    });
+  };
 
   if (authLoading || !user) {
     return (
@@ -345,6 +360,81 @@ export default function DashboardPage() {
                   );
                 })}
               </div>
+            </div>
+
+            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs transition-colors">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-2xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
+                    <History className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                      ประวัติการเทแยกน้ำล่าสุดของฉัน
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      แสดงรายการบันทึกล่าสุด 8 ครั้ง
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              {personalData.recentLogs.length === 0 ? (
+                <div className="rounded-2xl border border-dashed border-slate-200 dark:border-slate-700 p-6 text-center">
+                  <p className="text-sm font-bold text-slate-700 dark:text-slate-200">
+                    ยังไม่มีประวัติการเทแยกน้ำของฉัน
+                  </p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                    กดปุ่มด้านล่างเพื่อสแกนและบันทึกการเทแยกน้ำครั้งแรก
+                  </p>
+                  <Link
+                    href="/scan"
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white transition active:scale-95"
+                  >
+                    <QrCode className="w-4 h-4" />
+                    <span>ไปหน้าบันทึกการเทแยกน้ำ</span>
+                  </Link>
+                </div>
+              ) : (
+                <div className="divide-y divide-slate-100 dark:divide-slate-800">
+                  {personalData.recentLogs.map((log, index) => {
+                    const ml = Number(log.liquid_ml ?? log.volume_ml ?? log.liquid_volume ?? 0) || 0;
+                    const points = Number(log.points_earned ?? log.points ?? 10) || 0;
+                    const station = log.station_name || log.location || 'จุดคัดแยกของเหลว';
+
+                    return (
+                      <div
+                        key={log.id || index}
+                        className="py-3.5 first:pt-1 last:pb-1 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-400">
+                            <Droplets className="h-5 w-5" />
+                          </span>
+                          <div className="min-w-0">
+                            <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1">
+                              <MapPin className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                              <span className="truncate">{station}</span>
+                            </p>
+                            <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
+                              {formatThaiDateTime(log.created_at)}
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="text-right shrink-0">
+                          <p className="text-xs sm:text-sm font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">
+                            {ml > 0 ? `${ml} ml` : 'บันทึกสำเร็จ'}
+                          </p>
+                          <span className="inline-block mt-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/60 px-2 py-0.5 text-[10px] font-bold text-emerald-700 dark:text-emerald-300 tabular-nums">
+                            +{points} pts
+                          </span>
+                        </div>
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
             </div>
           </>
         ) : (
