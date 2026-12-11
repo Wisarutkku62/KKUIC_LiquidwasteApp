@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
+import { getRankInfo } from '@/lib/gamification';
 import {
   ArrowLeft,
   User,
@@ -17,6 +18,8 @@ import {
   History,
   QrCode,
   MapPin,
+  Trophy,
+  Users,
 } from 'lucide-react';
 
 const CARBON_FACTOR_PER_LITER = 0.28;
@@ -438,14 +441,148 @@ export default function DashboardPage() {
             </div>
           </>
         ) : (
-          <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-            <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              โหลดข้อมูลภาพรวมทั้งระบบสำเร็จ ({globalData.totalUsers} สมาชิก)
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
-              เทแยกรวม {globalData.totalScans} ครั้ง • {globalData.totalLiters.toFixed(2)} ลิตร • ลดคาร์บอนรวม {globalData.co2SavedKg.toFixed(2)} kg CO₂e
-            </p>
-          </div>
+          <>
+            <div className="px-1">
+              <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100">
+                ภาพรวมความสำเร็จของโครงการทั้งหมด
+              </h2>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                พลังความร่วมมือจากสมาชิกทุกคนในระบบ Zero Liquid Waste
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    ผู้ร่วมโครงการ
+                  </span>
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
+                    <Users className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                  {globalData.totalUsers}{' '}
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">คน</span>
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    เทแยกรวมทั้งหมด
+                  </span>
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                    <Recycle className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                  {globalData.totalScans}{' '}
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">ครั้ง</span>
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    ปริมาณน้ำรวม
+                  </span>
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                    <Droplets className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">
+                  {globalData.totalLiters.toFixed(1)}{' '}
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">ลิตร</span>
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 sm:p-5 shadow-xs transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    ลดคาร์บอนรวม
+                  </span>
+                  <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <Leaf className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {globalData.co2SavedKg.toFixed(1)}{' '}
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">kg</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs transition-colors">
+              <div className="flex items-center gap-2.5 mb-4">
+                <span className="grid h-9 w-9 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                  <Trophy className="h-4 w-4" />
+                </span>
+                <div>
+                  <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                    อันดับผู้ร่วมรักษ์โลกสูงสุด (Top 5)
+                  </h3>
+                  <p className="text-xs text-slate-500 dark:text-slate-400">
+                    จัดอันดับจากแต้มสะสมตลอดกาลของสมาชิก
+                  </p>
+                </div>
+              </div>
+
+              <div className="space-y-2.5">
+                {globalData.leaderboard.map((member, idx) => {
+                  const rankInfo = getRankInfo(member.lifetime_points || 0);
+                  const isMe = member.id === user.id || member.username === user.username;
+                  const medalStyles = [
+                    'bg-amber-400 text-amber-950',
+                    'bg-slate-300 text-slate-900',
+                    'bg-orange-300 text-orange-950',
+                  ];
+
+                  return (
+                    <div
+                      key={member.id || idx}
+                      className={`flex items-center justify-between gap-3 rounded-2xl p-3.5 border transition-colors ${
+                        isMe
+                          ? 'border-emerald-300 bg-emerald-50/70 dark:border-emerald-800 dark:bg-emerald-950/40'
+                          : 'border-slate-100 bg-slate-50/70 dark:border-slate-800 dark:bg-slate-800/40'
+                      }`}
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <span
+                          className={`grid h-8 w-8 shrink-0 place-items-center rounded-xl text-xs font-extrabold tabular-nums ${
+                            medalStyles[idx] || 'bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200'
+                          }`}
+                        >
+                          {idx + 1}
+                        </span>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-1.5">
+                            <p className="text-xs sm:text-sm font-bold text-slate-900 dark:text-slate-100 truncate">
+                              {member.display_name || member.username}
+                            </p>
+                            {isMe && (
+                              <span className="shrink-0 rounded-full bg-emerald-600 px-2 py-0.5 text-[10px] font-bold text-white">
+                                คุณ
+                              </span>
+                            )}
+                          </div>
+                          <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {rankInfo.currentRank.badge} {rankInfo.currentRank.name}
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="text-right shrink-0">
+                        <p className="text-xs sm:text-sm font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                          {(member.lifetime_points || 0).toLocaleString()} pts
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          </>
         )}
       </section>
     </main>
