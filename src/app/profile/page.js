@@ -23,21 +23,38 @@ export default function ProfilePage() {
       router.push('/login');
     } else if (user) {
       setNewName(user.display_name || user.username || '');
-      fetchUserSummary(user.id);
+      fetchUserSummary(user);
     }
   }, [user, loading, router]);
 
-  const fetchUserSummary = async (userId) => {
+const fetchUserSummary = async (currentUser) => {
     try {
       const { data, error } = await supabase
-        .from('waste_logs')
-        .select('liquid_ml')
-        .eq('user_id', userId);
+        .from('user_logs')
+        .select('*');
 
-      if (!error && data) {
-        const totalLiquidMl = data.reduce((sum, item) => sum + (Number(item.liquid_ml) || 0), 0);
+      if (error) {
+        console.error('Supabase error:', error.message);
+        return;
+      }
+
+      if (data) {
+        const myLogs = data.filter(
+          (item) =>
+            item.user_id === currentUser.id ||
+            item.uid === currentUser.id ||
+            item.username === currentUser.username ||
+            item.student_id === currentUser.username
+        );
+
+        const totalLiquidMl = myLogs.reduce(
+          (sum, item) =>
+            sum + (Number(item.liquid_ml ?? item.volume_ml ?? item.liquid_volume ?? 0) || 0),
+          0
+        );
+
         setPersonalStats({
-          totalScans: data.length,
+          totalScans: myLogs.length,
           totalLiquidMl,
         });
       }
@@ -107,7 +124,6 @@ export default function ProfilePage() {
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-slate-950 pb-20 transition-colors duration-300">
-      {/* Header */}
       <div className="bg-emerald-600 dark:bg-emerald-900 text-white pt-6 pb-16 px-4 rounded-b-3xl shadow-md">
         <div className="max-w-md mx-auto flex items-center justify-between">
           <Link
@@ -127,7 +143,6 @@ export default function ProfilePage() {
       </div>
 
       <div className="max-w-md mx-auto px-4 -mt-12 space-y-4">
-        {/* Profile Card */}
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-6 shadow-sm border border-slate-100 dark:border-slate-800 text-center">
           <div className="w-20 h-20 rounded-full bg-linear-to-br from-emerald-500 to-teal-600 text-white text-3xl font-extrabold flex items-center justify-center mx-auto shadow-md ring-4 ring-white dark:ring-slate-900">
             {initialLetter}
@@ -147,7 +162,6 @@ export default function ProfilePage() {
             @{user.username} • {roleInfo.icon} {roleInfo.label}
           </p>
 
-          {/* Mini Stats */}
           <div className="grid grid-cols-3 gap-2 mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
             <div>
               <div className="text-lg font-extrabold text-emerald-600 dark:text-emerald-400">
@@ -170,7 +184,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Toast Notification */}
         {toast.text && (
           <div
             className={`p-3.5 rounded-2xl text-xs font-bold border ${
@@ -183,13 +196,11 @@ export default function ProfilePage() {
           </div>
         )}
 
-        {/* Settings Menu */}
         <div className="bg-white dark:bg-slate-900 rounded-3xl p-5 shadow-sm border border-slate-100 dark:border-slate-800 space-y-4">
           <h3 className="text-xs font-extrabold uppercase tracking-wider text-slate-400 dark:text-slate-500">
             การตั้งค่าและรูปแบบการแสดงผล
           </h3>
 
-          {/* Dark / Light Mode Switch */}
           <div className="flex items-center justify-between py-1">
             <div className="flex items-center gap-3">
               <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">
@@ -219,7 +230,6 @@ export default function ProfilePage() {
 
           <hr className="border-slate-100 dark:border-slate-800" />
 
-          {/* Edit Display Name */}
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
@@ -278,7 +288,6 @@ export default function ProfilePage() {
           </div>
         </div>
 
-        {/* Logout Button */}
         <button
           type="button"
           onClick={handleLogout}
