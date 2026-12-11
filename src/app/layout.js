@@ -27,6 +27,7 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="th"
+      data-scroll-behavior="smooth"
       suppressHydrationWarning
       className={`${baiJamjuree.variable} ${sora.variable} h-full antialiased`}
     >
