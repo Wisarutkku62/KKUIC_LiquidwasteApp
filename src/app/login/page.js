@@ -3,6 +3,7 @@
 import { useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
 import {
   ArrowLeft,
   CheckCircle2,
@@ -15,14 +16,17 @@ import {
   Loader2,
   LockKeyhole,
   LogIn,
+  Moon,
   Recycle,
   ShieldCheck,
+  Sun,
   UserPlus,
 } from 'lucide-react';
 
 export default function LoginPage() {
   const router = useRouter();
   const { login, register, resetPassword } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [mode, setMode] = useState('login');
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
@@ -154,21 +158,21 @@ export default function LoginPage() {
   };
 
   const inputClass =
-    'w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-base font-medium text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 sm:text-sm';
+    'w-full rounded-xl border border-slate-200 bg-slate-50/70 px-4 py-3.5 text-base font-medium text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-emerald-500 focus:bg-white focus:ring-4 focus:ring-emerald-500/10 dark:border-slate-700 dark:bg-slate-800/80 dark:text-white dark:placeholder:text-slate-500 dark:focus:border-emerald-500 dark:focus:bg-slate-800 sm:text-sm';
   const inputClassFor = (field) =>
     `${inputClass} ${
       fieldErrors[field]
-        ? 'border-red-400 bg-red-50/50 focus:border-red-500 focus:ring-red-500/10'
+        ? 'border-red-400 bg-red-50/50 focus:border-red-500 focus:ring-red-500/10 dark:border-red-800 dark:bg-red-950/30 dark:focus:border-red-500'
         : ''
     }`;
 
   return (
-    <main className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-6 sm:px-6 sm:py-10 lg:grid lg:place-items-center">
-      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-emerald-100/70 blur-3xl" />
-      <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-teal-100/70 blur-3xl" />
+    <main className="relative min-h-screen overflow-hidden bg-slate-50 px-4 py-6 transition-colors duration-300 dark:bg-slate-950 sm:px-6 sm:py-10 lg:grid lg:place-items-center">
+      <div className="pointer-events-none absolute -left-32 -top-32 h-96 w-96 rounded-full bg-emerald-100/70 blur-3xl dark:bg-emerald-950/30" />
+      <div className="pointer-events-none absolute -bottom-40 -right-32 h-96 w-96 rounded-full bg-teal-100/70 blur-3xl dark:bg-teal-950/30" />
 
-      <div className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-4xl border border-white bg-white shadow-2xl shadow-emerald-950/10 lg:min-h-170 lg:grid-cols-[0.95fr_1.05fr]">
-        <aside className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 p-10 text-white lg:flex xl:p-12">
+      <div className="relative mx-auto grid w-full max-w-5xl overflow-hidden rounded-4xl border border-white bg-white shadow-2xl shadow-emerald-950/10 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:shadow-black/50 lg:min-h-170 lg:grid-cols-[0.95fr_1.05fr]">
+        <aside className="relative hidden flex-col justify-between overflow-hidden bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 p-10 text-white dark:border-r dark:border-emerald-900/50 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950 lg:flex xl:p-12">
           <div className="pointer-events-none absolute -right-24 top-24 h-72 w-72 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -right-12 top-36 h-48 w-48 rounded-full border border-white/10" />
           <div className="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-emerald-400/10 blur-2xl" />
@@ -180,7 +184,7 @@ export default function LoginPage() {
               </span>
               <div>
                 <p className="font-bold tracking-tight">Waste Liquid App</p>
-                <p className="text-xs text-emerald-200">Zero Liquid Waste</p>
+                <p className="text-xs text-emerald-200 dark:text-emerald-300">Zero Liquid Waste</p>
               </div>
             </div>
 
@@ -194,7 +198,7 @@ export default function LoginPage() {
                 <br />
                 เพื่อโลกที่ดีขึ้น
               </h2>
-              <p className="mt-5 text-sm leading-7 text-emerald-100/90">
+              <p className="mt-5 text-sm leading-7 text-emerald-100/90 dark:text-emerald-200/80">
                 บันทึกการเทแยกน้ำ สะสมแต้ม และติดตามผลลัพธ์ของการร่วมกันลดขยะ
               </p>
             </div>
@@ -220,15 +224,31 @@ export default function LoginPage() {
           </div>
         </aside>
 
-        <section className="px-5 py-7 sm:px-9 sm:py-9 lg:px-11 lg:py-12">
-          <div className="mb-7 flex items-center gap-3 lg:hidden">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
-              <Droplets className="h-5 w-5" aria-hidden="true" />
-            </span>
-            <div>
-              <p className="font-bold tracking-tight text-slate-900">Waste Liquid App</p>
-              <p className="text-xs text-slate-500">Zero Liquid Waste</p>
+        <section className="relative px-5 py-7 sm:px-9 sm:py-9 lg:px-11 lg:py-12">
+          <div className="mb-7 flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3 lg:hidden">
+              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-400">
+                <Droplets className="h-5 w-5" aria-hidden="true" />
+              </span>
+              <div>
+                <p className="font-bold tracking-tight text-slate-900 dark:text-white">Waste Liquid App</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400">Zero Liquid Waste</p>
+              </div>
             </div>
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}
+              title={theme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}
+              className="ml-auto inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl border border-slate-200 bg-slate-50 text-slate-600 transition hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 active:scale-95 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300 dark:hover:bg-slate-700"
+            >
+              {theme === 'dark' ? (
+                <Sun className="h-4 w-4 text-amber-400" aria-hidden="true" />
+              ) : (
+                <Moon className="h-4 w-4" aria-hidden="true" />
+              )}
+            </button>
           </div>
 
           <div className="mb-6">
@@ -236,27 +256,27 @@ export default function LoginPage() {
               <button
                 type="button"
                 onClick={() => switchMode('login')}
-                className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                className="mb-5 inline-flex min-h-10 items-center gap-2 rounded-xl px-2 text-sm font-semibold text-emerald-700 transition hover:bg-emerald-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-emerald-400 dark:hover:bg-emerald-950/60"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 กลับเข้าสู่ระบบ
               </button>
             )}
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-700 dark:text-emerald-400">
               {mode === 'login'
                 ? 'ยินดีต้อนรับกลับ'
                 : mode === 'register'
                 ? 'เริ่มต้นใช้งาน'
                 : 'กู้คืนการเข้าถึง'}
             </p>
-            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 sm:text-3xl">
+            <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white sm:text-3xl">
               {mode === 'login'
                 ? 'เข้าสู่ระบบ'
                 : mode === 'register'
                 ? 'สร้างบัญชีใหม่'
                 : 'ตั้งรหัสผ่านใหม่'}
             </h1>
-            <p className="mt-2 text-sm leading-6 text-slate-500">
+            <p className="mt-2 text-sm leading-6 text-slate-500 dark:text-slate-400">
               {mode === 'login'
                 ? 'เข้าสู่ระบบเพื่อบันทึกกิจกรรมและติดตามคะแนนของคุณ'
                 : mode === 'register'
@@ -267,7 +287,7 @@ export default function LoginPage() {
 
           {mode !== 'forgot' && (
             <div
-              className="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1.5"
+              className="mb-6 grid grid-cols-2 gap-1 rounded-2xl bg-slate-100 p-1.5 dark:bg-slate-800"
               role="group"
               aria-label="เลือกการเข้าสู่ระบบหรือสมัครสมาชิก"
             >
@@ -277,8 +297,8 @@ export default function LoginPage() {
                 onClick={() => switchMode('login')}
                 className={`min-h-11 rounded-xl px-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
                   mode === 'login'
-                    ? 'bg-white text-emerald-800 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white text-emerald-800 shadow-sm dark:bg-slate-900 dark:text-emerald-400'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 เข้าสู่ระบบ
@@ -289,8 +309,8 @@ export default function LoginPage() {
                 onClick={() => switchMode('register')}
                 className={`min-h-11 rounded-xl px-2 text-sm font-bold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
                   mode === 'register'
-                    ? 'bg-white text-emerald-800 shadow-sm'
-                    : 'text-slate-500 hover:text-slate-800'
+                    ? 'bg-white text-emerald-800 shadow-sm dark:bg-slate-900 dark:text-emerald-400'
+                    : 'text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200'
                 }`}
               >
                 สมัครสมาชิก
@@ -299,8 +319,8 @@ export default function LoginPage() {
           )}
 
           <form onSubmit={handleSubmit} className="space-y-4">
-            <p className="-mt-2 text-xs text-slate-500">
-              <span className="font-bold text-red-600" aria-hidden="true">
+            <p className="-mt-2 text-xs text-slate-500 dark:text-slate-400">
+              <span className="font-bold text-red-600 dark:text-red-400" aria-hidden="true">
                 *
               </span>{' '}
               จำเป็นต้องกรอก
@@ -308,7 +328,7 @@ export default function LoginPage() {
 
             {successMsg && (
               <div
-                className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-800"
+                className="flex items-start gap-2.5 rounded-xl border border-emerald-200 bg-emerald-50 p-3.5 text-sm font-medium text-emerald-800 dark:border-emerald-900/70 dark:bg-emerald-950/50 dark:text-emerald-300"
                 role="status"
               >
                 <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -321,7 +341,7 @@ export default function LoginPage() {
                 ref={errorSummaryRef}
                 tabIndex={-1}
                 aria-labelledby="login-error-heading"
-                className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-700 focus:outline-2 focus:outline-offset-2 focus:outline-red-600"
+                className="rounded-xl border border-red-200 bg-red-50 p-3.5 text-sm font-medium text-red-700 focus:outline-2 focus:outline-offset-2 focus:outline-red-600 dark:border-red-900/70 dark:bg-red-950/50 dark:text-red-300"
                 role="alert"
               >
                 <p id="login-error-heading">{errorMsg}</p>
@@ -331,7 +351,7 @@ export default function LoginPage() {
                       <li key={field}>
                         <a
                           href={`#${field}`}
-                          className="underline underline-offset-2 hover:text-red-900"
+                          className="underline underline-offset-2 hover:text-red-900 dark:hover:text-red-200"
                         >
                           {message}
                         </a>
@@ -345,10 +365,10 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="username"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300"
               >
                 รหัสนักศึกษา / ชื่อบัญชีผู้ใช้{' '}
-                <span className="text-red-600" aria-hidden="true">*</span>
+                <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
               </label>
               <input
                 id="username"
@@ -362,7 +382,7 @@ export default function LoginPage() {
                 className={inputClassFor('username')}
               />
               {fieldErrors.username && (
-                <p id="username-error" className="mt-1.5 text-xs font-medium text-red-700">
+                <p id="username-error" className="mt-1.5 text-xs font-medium text-red-700 dark:text-red-400">
                   {fieldErrors.username}
                 </p>
               )}
@@ -372,12 +392,12 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="display-name"
-                  className="mb-1.5 block text-sm font-semibold text-slate-700"
+                  className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300"
                 >
                   {mode === 'forgot'
                     ? 'ชื่อ-นามสกุลที่เคยลงทะเบียนไว้ (เพื่อยืนยันตัวตน)'
                     : 'ชื่อ-นามสกุลที่ต้องการแสดง'}{' '}
-                  <span className="text-red-600" aria-hidden="true">
+                  <span className="text-red-600 dark:text-red-400" aria-hidden="true">
                     *
                   </span>
                 </label>
@@ -395,7 +415,7 @@ export default function LoginPage() {
                   className={inputClassFor('display-name')}
                 />
                 {fieldErrors['display-name'] && (
-                  <p id="display-name-error" className="mt-1.5 text-xs font-medium text-red-700">
+                  <p id="display-name-error" className="mt-1.5 text-xs font-medium text-red-700 dark:text-red-400">
                     {fieldErrors['display-name']}
                   </p>
                 )}
@@ -405,10 +425,10 @@ export default function LoginPage() {
             <div>
               <label
                 htmlFor="password"
-                className="mb-1.5 block text-sm font-semibold text-slate-700"
+                className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300"
               >
                 {mode === 'forgot' ? 'รหัสผ่านใหม่' : 'รหัสผ่าน'}{' '}
-                <span className="text-red-600" aria-hidden="true">
+                <span className="text-red-600 dark:text-red-400" aria-hidden="true">
                   *
                 </span>
               </label>
@@ -433,7 +453,7 @@ export default function LoginPage() {
                   onClick={() => setShowPassword(!showPassword)}
                   aria-label={showPassword ? 'ซ่อนรหัสผ่าน' : 'แสดงรหัสผ่าน'}
                   aria-pressed={showPassword}
-                  className="absolute right-2 top-1/2 inline-flex min-h-10 -translate-y-1/2 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-700"
+                  className="absolute right-2 top-1/2 inline-flex min-h-10 -translate-y-1/2 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-800 focus-visible:outline-2 focus-visible:outline-emerald-700 dark:text-slate-400 dark:hover:bg-slate-700 dark:hover:text-slate-200"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" aria-hidden="true" />
@@ -444,7 +464,7 @@ export default function LoginPage() {
                 </button>
               </div>
               {fieldErrors.password && (
-                <p id="password-error" className="mt-1.5 text-xs font-medium text-red-700">
+                <p id="password-error" className="mt-1.5 text-xs font-medium text-red-700 dark:text-red-400">
                   {fieldErrors.password}
                 </p>
               )}
@@ -454,7 +474,7 @@ export default function LoginPage() {
                   <button
                     type="button"
                     onClick={() => switchMode('forgot')}
-                    className="rounded-md text-sm font-semibold text-emerald-700 transition hover:text-emerald-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700"
+                    className="rounded-md text-sm font-semibold text-emerald-700 transition hover:text-emerald-900 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 dark:text-emerald-400 dark:hover:text-emerald-300"
                   >
                     ลืมรหัสผ่าน?
                   </button>
@@ -466,10 +486,10 @@ export default function LoginPage() {
               <div>
                 <label
                   htmlFor="confirm-password"
-                  className="mb-1.5 block text-sm font-semibold text-slate-700"
+                  className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300"
                 >
                   {mode === 'forgot' ? 'ยืนยันรหัสผ่านใหม่' : 'ยืนยันรหัสผ่าน'}{' '}
-                  <span className="text-red-600" aria-hidden="true">
+                  <span className="text-red-600 dark:text-red-400" aria-hidden="true">
                     *
                   </span>
                 </label>
@@ -489,7 +509,7 @@ export default function LoginPage() {
                 {fieldErrors['confirm-password'] && (
                   <p
                     id="confirm-password-error"
-                    className="mt-1.5 text-xs font-medium text-red-700"
+                    className="mt-1.5 text-xs font-medium text-red-700 dark:text-red-400"
                   >
                     {fieldErrors['confirm-password']}
                   </p>
@@ -499,7 +519,7 @@ export default function LoginPage() {
 
             {mode === 'register' && (
               <fieldset>
-                <legend className="mb-2 block text-sm font-semibold text-slate-700">
+                <legend className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
                   เลือกตำแหน่งผู้ใช้งาน
                 </legend>
                 <div className="grid grid-cols-3 gap-2">
@@ -515,8 +535,8 @@ export default function LoginPage() {
                       onClick={() => setRole(id)}
                       className={`flex min-h-19 flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-3 text-center transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 ${
                         role === id
-                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600'
-                          : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50'
+                          ? 'border-emerald-600 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600 dark:border-emerald-600 dark:bg-emerald-950/60 dark:text-emerald-300 dark:ring-emerald-600'
+                          : 'border-slate-200 bg-white text-slate-600 hover:border-emerald-200 hover:bg-emerald-50/50 dark:border-slate-700 dark:bg-slate-800/70 dark:text-slate-300 dark:hover:border-emerald-800 dark:hover:bg-slate-800'
                       }`}
                     >
                       <Icon className="h-5 w-5" aria-hidden="true" />
@@ -529,16 +549,16 @@ export default function LoginPage() {
 
             {((mode === 'register' && (role === 'watcher' || role === 'admin')) ||
               (mode === 'forgot' && needStaffPasscode)) && (
-              <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/80 p-4">
+              <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-900/70 dark:bg-amber-950/40">
                 <label
                   htmlFor="staff-passcode"
-                  className="block text-sm font-semibold text-amber-900"
+                  className="block text-sm font-semibold text-amber-900 dark:text-amber-300"
                 >
                   รหัสยืนยันตำแหน่งเจ้าหน้าที่ (Watcher / Admin)
                 </label>
                 <div className="relative">
                   <LockKeyhole
-                    className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700"
+                    className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700 dark:text-amber-400"
                     aria-hidden="true"
                   />
                   <input
@@ -548,11 +568,11 @@ export default function LoginPage() {
                     value={passcode}
                     onChange={(e) => setPasscode(e.target.value)}
                     placeholder="กรอกรหัสยืนยันสิทธิ์จากทีมงาน"
-                    className="w-full rounded-xl border border-amber-300 bg-white py-3 pl-10 pr-4 text-base font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 sm:text-sm"
+                    className="w-full rounded-xl border border-amber-300 bg-white py-3 pl-10 pr-4 text-base font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 dark:border-amber-800/80 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 sm:text-sm"
                   />
                 </div>
-                <p className="text-xs leading-5 text-amber-800">
-                  * สำหรับทดสอบ: ผู้ตรวจใช้ <code className="font-bold">WATCHER2026</code> / แอดมินใช้{' '}
+                <p className="text-xs leading-5 text-amber-800 dark:text-amber-400">
+                  - สำหรับทดสอบ: ผู้ตรวจใช้ <code className="font-bold">WATCHER2026</code> / แอดมินใช้{' '}
                   <code className="font-bold">ADMIN2026</code>
                 </p>
               </div>
@@ -561,7 +581,7 @@ export default function LoginPage() {
             <button
               type="submit"
               disabled={submitting}
-              className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-700/15 transition hover:bg-emerald-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+              className="mt-2 inline-flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-emerald-700 px-4 py-3.5 text-sm font-bold text-white shadow-lg shadow-emerald-700/15 transition hover:bg-emerald-800 active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-700 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none dark:border dark:border-emerald-700/60 dark:bg-emerald-900 dark:hover:bg-emerald-800 dark:disabled:border-transparent dark:disabled:bg-slate-800 dark:disabled:text-slate-500"
             >
               {submitting ? (
                 <>
