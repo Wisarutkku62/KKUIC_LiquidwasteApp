@@ -2,6 +2,7 @@ import { Bai_Jamjuree, Sora } from "next/font/google";
 import "./globals.css";
 import { UserProvider } from "@/context/UserContext";
 import { AuthProvider } from "@/context/AuthContext";
+import { ThemeProvider } from "@/context/ThemeContext";
 
 const baiJamjuree = Bai_Jamjuree({
   subsets: ["thai", "latin"],
@@ -26,12 +27,15 @@ export default function RootLayout({ children }) {
   return (
     <html
       lang="th"
+      suppressHydrationWarning
       className={`${baiJamjuree.variable} ${sora.variable} h-full antialiased`}
     >
-      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 font-sans">
-        <AuthProvider>
-          <UserProvider>{children}</UserProvider>
-        </AuthProvider>
+      <body className="min-h-full flex flex-col bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans">
+        <ThemeProvider>
+          <AuthProvider>
+            <UserProvider>{children}</UserProvider>
+          </AuthProvider>
+        </ThemeProvider>
       </body>
     </html>
   );
