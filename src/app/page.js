@@ -63,7 +63,7 @@ export default function HomePage() {
 
   return (
     <main className="min-h-dvh bg-slate-50 pb-12 transition-colors duration-300 dark:bg-slate-950">
-      <header className="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-950/10 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950">
+      <header className="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-950/10 dark:border-b dark:border-emerald-900/50 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />
         <div className="relative mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)] lg:items-end">
@@ -163,7 +163,7 @@ export default function HomePage() {
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/50 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/80 dark:text-emerald-400">
                 <Award className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
@@ -222,7 +222,7 @@ export default function HomePage() {
               className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
             >
               <div
-                className="h-full rounded-full bg-linear-to-r from-emerald-500 to-teal-500 transition-[width] duration-500 motion-reduce:transition-none"
+                className="h-full rounded-full bg-linear-to-r from-emerald-500 to-teal-500 transition-[width] duration-500 motion-reduce:transition-none dark:from-emerald-600 dark:to-teal-600"
                 style={{ width: `${progress}%` }}
               />
             </div>
@@ -250,15 +250,15 @@ export default function HomePage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <Link
             href="/scan"
-            className="group flex min-h-32 items-center justify-between gap-4 rounded-3xl bg-emerald-700 p-5 text-white shadow-sm shadow-emerald-900/10 transition-all duration-150 hover:bg-emerald-800 active:scale-[0.99] active:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:col-span-2 sm:p-6"
+            className="group flex min-h-32 items-center justify-between gap-4 rounded-3xl bg-emerald-700 p-5 text-white shadow-sm shadow-emerald-900/10 transition-all duration-150 hover:bg-emerald-800 active:scale-[0.99] active:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 dark:border dark:border-emerald-800/70 dark:bg-emerald-950/90 dark:hover:bg-emerald-900 sm:col-span-2 sm:p-6"
           >
             <div className="flex min-w-0 items-center gap-4">
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-white">
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-white dark:bg-emerald-900/80 dark:text-emerald-300">
                 <QrCode className="h-7 w-7" aria-hidden="true" />
               </span>
               <div className="min-w-0">
                 <h3 className="text-base font-bold sm:text-lg">บันทึกการเทแยกน้ำ</h3>
-                <p className="mt-1 text-sm leading-5 text-emerald-100">
+                <p className="mt-1 text-sm leading-5 text-emerald-100 dark:text-emerald-200/80">
                   ถ่ายรูปกิจกรรมเพื่อรับแต้มและเพิ่มแรงค์
                 </p>
               </div>
@@ -296,7 +296,7 @@ export default function HomePage() {
               className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-sky-200 bg-sky-50 p-4 transition-all duration-150 hover:border-sky-300 hover:bg-sky-100/70 active:scale-[0.99] active:bg-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-sky-900/60 dark:bg-sky-950/40 dark:hover:border-sky-700 dark:hover:bg-sky-950/70 sm:p-5"
             >
               <div className="flex min-w-0 items-center gap-3.5">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-700 text-white">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-700 text-white dark:bg-sky-900 dark:text-sky-200">
                   <ShieldCheck className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
