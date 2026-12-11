@@ -13,6 +13,7 @@ import {
   Leaf,
   Recycle,
   Sparkles,
+  BarChart3,
 } from 'lucide-react';
 
 const CARBON_FACTOR_PER_LITER = 0.28;
@@ -80,6 +81,7 @@ export default function DashboardPage() {
           label,
           count: dayLogs.length,
           liters: Number(liters.toFixed(2)),
+          isToday: i === 6,
         };
       });
 
@@ -130,6 +132,11 @@ export default function DashboardPage() {
   }
 
   const equivalentTreeDays = Math.max(1, Math.round((personalData.co2SavedKg / 0.025) || 0));
+  const maxChartLiters = Math.max(
+    0.5,
+    ...personalData.dailyChart.map((day) => day.liters)
+  );
+  const weekTotalLiters = personalData.dailyChart.reduce((sum, day) => sum + day.liters, 0);
 
   return (
     <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 pb-16 transition-colors duration-300">
@@ -274,6 +281,69 @@ export default function DashboardPage() {
                     ? `การแยกน้ำของคุณช่วยลดก๊าซเรือนกระจกได้เทียบเท่าต้นไม้ใหญ่ดูดซับคาร์บอนนาน ${equivalentTreeDays} วัน`
                     : 'เริ่มบันทึกการเทแยกน้ำครั้งแรกวันนี้ เพื่อสร้างสถิติลดคาร์บอนของคุณ!'}
                 </p>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs transition-colors">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2.5">
+                  <span className="grid h-9 w-9 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
+                    <BarChart3 className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
+                      ความถี่การเทแยกน้ำ 7 วันล่าสุด
+                    </h3>
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      แสดงปริมาณน้ำที่แยกได้รายวัน (ลิตร)
+                    </p>
+                  </div>
+                </div>
+                <span className="rounded-full bg-slate-100 dark:bg-slate-800 px-3 py-1 text-xs font-bold text-slate-700 dark:text-slate-300 tabular-nums">
+                  รวมสัปดาห์นี้ {weekTotalLiters.toFixed(2)} L
+                </span>
+              </div>
+
+              <div className="mt-6 grid grid-cols-7 gap-2 sm:gap-3 items-end h-44 pt-4">
+                {personalData.dailyChart.map((day) => {
+                  const heightPercent = day.liters > 0
+                    ? Math.max(14, Math.round((day.liters / maxChartLiters) * 100))
+                    : 6;
+
+                  return (
+                    <div key={day.date} className="flex flex-col items-center h-full justify-end">
+                      <span className="text-[11px] font-bold text-slate-600 dark:text-slate-300 mb-1.5 tabular-nums">
+                        {day.liters > 0 ? `${day.liters}L` : '-'}
+                      </span>
+
+                      <div className="w-full max-w-10 h-28 bg-slate-100 dark:bg-slate-800/80 rounded-2xl flex items-end p-1 overflow-hidden">
+                        <div
+                          style={{ height: `${heightPercent}%` }}
+                          className={`w-full rounded-xl transition-all duration-500 ${
+                            day.liters > 0
+                              ? day.isToday
+                                ? 'bg-linear-to-t from-emerald-600 to-teal-400'
+                                : 'bg-emerald-500/80 dark:bg-emerald-500/70'
+                              : 'bg-slate-200 dark:bg-slate-700/60'
+                          }`}
+                        />
+                      </div>
+
+                      <span
+                        className={`mt-2 text-xs font-bold ${
+                          day.isToday
+                            ? 'text-emerald-700 dark:text-emerald-400'
+                            : 'text-slate-500 dark:text-slate-400'
+                        }`}
+                      >
+                        {day.isToday ? 'วันนี้' : day.label}
+                      </span>
+                      <span className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">
+                        {day.count} ครั้ง
+                      </span>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </>
