@@ -5,15 +5,25 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { supabase } from '@/lib/supabase';
-import { ArrowLeft, User, Globe } from 'lucide-react';
+import {
+  ArrowLeft,
+  User,
+  Globe,
+  Droplets,
+  Leaf,
+  Recycle,
+  Sparkles,
+} from 'lucide-react';
 
 const CARBON_FACTOR_PER_LITER = 0.28;
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+
   const [activeTab, setActiveTab] = useState('personal');
   const [fetching, setFetching] = useState(true);
+
   const [personalData, setPersonalData] = useState({
     totalScans: 0,
     totalLiters: 0,
@@ -40,6 +50,7 @@ export default function DashboardPage() {
 
       const allLogs = logsRes.data || [];
       const allUsers = usersRes.data || [];
+
       const myLogs = allLogs.filter(
         (item) =>
           item.user_id === currentUser.id ||
@@ -48,17 +59,21 @@ export default function DashboardPage() {
           item.student_id === currentUser.username
       );
 
-      const getMl = (item) =>Number(item.liquid_ml ?? item.volume_ml ?? item.liquid_volume ?? 0) || 0;
+      const getMl = (item) =>
+        Number(item.liquid_ml ?? item.volume_ml ?? item.liquid_volume ?? 0) || 0;
+
       const myTotalMl = myLogs.reduce((sum, item) => sum + getMl(item), 0);
       const myTotalLiters = myTotalMl / 1000;
       const myCo2Saved = myTotalLiters * CARBON_FACTOR_PER_LITER;
+
       const last7Days = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      const dateKey = d.toISOString().split('T')[0];
-      const label = d.toLocaleDateString('th-TH', { weekday: 'short' });
-      const dayLogs = myLogs.filter((log) => (log.created_at || '').startsWith(dateKey));
-      const liters = dayLogs.reduce((sum, item) => sum + getMl(item), 0) / 1000;
+        const d = new Date();
+        d.setDate(d.getDate() - (6 - i));
+        const dateKey = d.toISOString().split('T')[0];
+        const label = d.toLocaleDateString('th-TH', { weekday: 'short' });
+
+        const dayLogs = myLogs.filter((log) => (log.created_at || '').startsWith(dateKey));
+        const liters = dayLogs.reduce((sum, item) => sum + getMl(item), 0) / 1000;
 
         return {
           date: dateKey,
@@ -79,6 +94,7 @@ export default function DashboardPage() {
       const globalTotalMl = allLogs.reduce((sum, item) => sum + getMl(item), 0);
       const globalTotalLiters = globalTotalMl / 1000;
       const globalCo2Saved = globalTotalLiters * CARBON_FACTOR_PER_LITER;
+
       const sortedLeaderboard = [...allUsers]
         .sort((a, b) => (b.lifetime_points || 0) - (a.lifetime_points || 0))
         .slice(0, 5);
@@ -112,6 +128,8 @@ export default function DashboardPage() {
       </main>
     );
   }
+
+  const equivalentTreeDays = Math.max(1, Math.round((personalData.co2SavedKg / 0.025) || 0));
 
   return (
     <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 pb-16 transition-colors duration-300">
@@ -175,20 +193,90 @@ export default function DashboardPage() {
         </div>
       </header>
 
-      <section className="max-w-4xl mx-auto px-4 mt-6">
+      <section className="max-w-4xl mx-auto px-4 mt-6 space-y-5">
         {fetching ? (
           <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center text-sm text-slate-500">
             กำลังคำนวณข้อมูลจากฐานข้อมูล...
           </div>
         ) : activeTab === 'personal' ? (
-          <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
-            <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              โหลดข้อมูลส่วนตัวสำเร็จ ({user.display_name || user.username})
-            </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
-              เทแยกแล้ว {personalData.totalScans} ครั้ง • {personalData.totalLiters.toFixed(2)} ลิตร • ลดคาร์บอน {personalData.co2SavedKg.toFixed(2)} kg CO₂e
-            </p>
-          </div>
+          <>
+            <div className="flex items-center justify-between px-1">
+              <div>
+                <h2 className="text-base sm:text-lg font-extrabold text-slate-900 dark:text-slate-100">
+                  ผลงานรักษ์โลกของ {user.display_name || user.username}
+                </h2>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  ข้อมูลสะสมจากการบันทึกเทแยกของเหลวทั้งหมดของคุณ
+                </p>
+              </div>
+              <span className="rounded-full bg-emerald-100 dark:bg-emerald-950/80 px-3 py-1 text-xs font-bold text-emerald-800 dark:text-emerald-300 tabular-nums">
+                {user.lifetime_points || 0} pts
+              </span>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    จำนวนครั้งที่เทแยก
+                  </span>
+                  <span className="grid h-9 w-9 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
+                    <Recycle className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
+                  {personalData.totalScans}{' '}
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">ครั้ง</span>
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    ปริมาณน้ำที่แยกได้
+                  </span>
+                  <span className="grid h-9 w-9 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
+                    <Droplets className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">
+                  {personalData.totalLiters.toFixed(2)}{' '}
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">ลิตร</span>
+                </p>
+              </div>
+
+              <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-xs transition-colors">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-slate-500 dark:text-slate-400">
+                    ลดคาร์บอนสะสม
+                  </span>
+                  <span className="grid h-9 w-9 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
+                    <Leaf className="h-4 w-4" />
+                  </span>
+                </div>
+                <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
+                  {personalData.co2SavedKg.toFixed(2)}{' '}
+                  <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">kg CO₂e</span>
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border border-emerald-200/80 dark:border-emerald-900/60 bg-linear-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/40 p-5 flex items-center gap-4">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white shadow-xs">
+                <Sparkles className="h-6 w-6" />
+              </div>
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
+                  ผลลัพธ์เชิงบวกต่อสิ่งแวดล้อมของคุณ
+                </p>
+                <p className="mt-1 text-xs sm:text-sm text-slate-700 dark:text-slate-200 leading-relaxed">
+                  {personalData.totalScans > 0
+                    ? `การแยกน้ำของคุณช่วยลดก๊าซเรือนกระจกได้เทียบเท่าต้นไม้ใหญ่ดูดซับคาร์บอนนาน ${equivalentTreeDays} วัน`
+                    : 'เริ่มบันทึกการเทแยกน้ำครั้งแรกวันนี้ เพื่อสร้างสถิติลดคาร์บอนของคุณ!'}
+                </p>
+              </div>
+            </div>
+          </>
         ) : (
           <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
             <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
