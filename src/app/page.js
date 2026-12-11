@@ -3,6 +3,7 @@
 import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
+import { useTheme } from '@/context/ThemeContext'
 import { getRankInfo } from '@/lib/gamification'
 import {
   ArrowRight,
@@ -14,12 +15,17 @@ import {
   BarChart3,
   ShieldCheck,
   LogOut,
+  User,
+  Sun,
+  Moon,
 } from 'lucide-react'
 import Link from 'next/link'
 
 export default function HomePage() {
   const router = useRouter()
   const { user, loading, logout, refreshUser } = useAuth()
+  const { theme, toggleTheme } = useTheme()
+
   useEffect(() => {
     if (!loading && !user) {
       router.push('/login')
@@ -30,10 +36,10 @@ export default function HomePage() {
 
   if (loading || !user) {
     return (
-      <main className="flex min-h-dvh items-center justify-center bg-emerald-50 px-4">
+      <main className="flex min-h-dvh items-center justify-center bg-emerald-50 px-4 dark:bg-slate-950">
         <div
           role="status"
-          className="flex items-center gap-4 rounded-2xl border border-emerald-100 bg-white px-5 py-4 text-emerald-900 shadow-sm"
+          className="flex items-center gap-4 rounded-2xl border border-emerald-100 bg-white px-5 py-4 text-emerald-900 shadow-sm dark:border-slate-800 dark:bg-slate-900 dark:text-emerald-300"
         >
           <span
             aria-hidden="true"
@@ -56,17 +62,21 @@ export default function HomePage() {
     `https://ui-avatars.com/api/?name=${encodeURIComponent(user.display_name || 'User')}&background=ffffff&color=059669&bold=true`
 
   return (
-    <main className="min-h-dvh bg-slate-50 pb-12">
-      <header className="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-950/10">
+    <main className="min-h-dvh bg-slate-50 pb-12 transition-colors duration-300 dark:bg-slate-950">
+      <header className="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-950/10 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />
         <div className="relative mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
           <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(20rem,0.8fr)] lg:items-end">
-            <div className="flex min-w-0 items-start justify-between gap-4">
-              <div className="flex min-w-0 items-center gap-4">
+            <div className="flex min-w-0 items-start justify-between gap-3">
+              <Link
+                href="/profile"
+                className="group flex min-w-0 items-center gap-4 rounded-2xl transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"
+                title="ดูโปรไฟล์ของฉัน"
+              >
                 <img
                   src={avatarUrl}
                   alt={`รูปโปรไฟล์ของ ${user.display_name || 'สมาชิก'}`}
-                  className="h-16 w-16 shrink-0 rounded-2xl border-2 border-white/80 bg-white object-cover shadow-md sm:h-20 sm:w-20"
+                  className="h-16 w-16 shrink-0 rounded-2xl border-2 border-white/80 bg-white object-cover shadow-md transition-transform duration-200 group-hover:scale-105 sm:h-20 sm:w-20"
                 />
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-2">
@@ -75,7 +85,7 @@ export default function HomePage() {
                       {roleLabel.text}
                     </span>
                   </div>
-                  <h1 className="mt-1 truncate text-xl font-extrabold tracking-tight sm:text-2xl">
+                  <h1 className="mt-1 truncate text-xl font-extrabold tracking-tight group-hover:underline sm:text-2xl">
                     {user.display_name || 'สมาชิก'}
                   </h1>
                   <span
@@ -84,19 +94,44 @@ export default function HomePage() {
                     {currentRank.badge} {currentRank.name}
                   </span>
                 </div>
-              </div>
+              </Link>
 
-              <button
-                type="button"
-                onClick={logout}
-                aria-label="ออกจากระบบ"
-                title="ออกจากระบบ"
-                className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-colors hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:bg-white/25"
-              >
-                <LogOut className="h-4 w-4" aria-hidden="true" />
-                <span className="hidden sm:inline">ออกจากระบบ</span>
-                <span className="sm:hidden">ออก</span>
-              </button>
+              <div className="flex shrink-0 items-center gap-2">
+                <button
+                  type="button"
+                  onClick={toggleTheme}
+                  aria-label={theme === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}
+                  title={theme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}
+                  className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-white/25 bg-white/10 text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+                >
+                  {theme === 'dark' ? (
+                    <Sun className="h-4 w-4 text-amber-300" aria-hidden="true" />
+                  ) : (
+                    <Moon className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
+
+                <Link
+                  href="/profile"
+                  aria-label="โปรไฟล์ของฉัน"
+                  title="โปรไฟล์ของฉัน"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+                >
+                  <User className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">โปรไฟล์</span>
+                </Link>
+
+                <button
+                  type="button"
+                  onClick={logout}
+                  aria-label="ออกจากระบบ"
+                  title="ออกจากระบบ"
+                  className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  <span className="hidden sm:inline">ออก</span>
+                </button>
+              </div>
             </div>
 
             <div className="grid grid-cols-2 gap-3">
@@ -125,32 +160,32 @@ export default function HomePage() {
       </header>
 
       <section className="mx-auto -mt-4 max-w-5xl px-4 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/50 sm:p-6">
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-lg shadow-slate-200/50 transition-colors duration-300 dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-3">
-              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700">
+              <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
                 <Award className="h-5 w-5" aria-hidden="true" />
               </span>
               <div>
-                <h2 className="font-bold text-slate-900">ความก้าวหน้าของแรงค์</h2>
-                <p className="mt-0.5 text-sm text-slate-500">แต้มสะสมตลอดกาล</p>
+                <h2 className="font-bold text-slate-900 dark:text-slate-100">ความก้าวหน้าของแรงค์</h2>
+                <p className="mt-0.5 text-sm text-slate-500 dark:text-slate-400">แต้มสะสมตลอดกาล</p>
               </div>
             </div>
-            <p className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold tabular-nums text-slate-700">
+            <p className="rounded-full bg-slate-100 px-3 py-1.5 text-sm font-bold tabular-nums text-slate-700 dark:bg-slate-800 dark:text-slate-200">
               {user.lifetime_points || 0} pts
             </p>
           </div>
 
           <div className="mt-5 grid grid-cols-2 gap-3">
-            <div className="min-w-0 rounded-2xl bg-slate-50 p-3.5">
-              <p className="text-xs font-medium text-slate-500">แรงค์ปัจจุบัน</p>
+            <div className="min-w-0 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/70">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">แรงค์ปัจจุบัน</p>
               <p className={`mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${currentRank.bg} ${currentRank.color}`}>
                 <span aria-hidden="true">{currentRank.badge}</span>
                 <span className="wrap-break-word">{currentRank.name}</span>
               </p>
             </div>
-            <div className="min-w-0 rounded-2xl bg-slate-50 p-3.5 text-right">
-              <p className="text-xs font-medium text-slate-500">
+            <div className="min-w-0 rounded-2xl bg-slate-50 p-3.5 text-right dark:bg-slate-800/70">
+              <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
                 {nextRank ? 'แรงค์ถัดไป' : 'สถานะ'}
               </p>
               {nextRank ? (
@@ -168,10 +203,10 @@ export default function HomePage() {
 
           <div className="mt-5">
             <div className="flex flex-col gap-1.5 text-sm sm:flex-row sm:items-center sm:justify-between">
-              <p className="font-semibold text-slate-800">
+              <p className="font-semibold text-slate-800 dark:text-slate-200">
                 {nextRank ? `อีก ${pointsToNext} pts สู่ ${nextRank.name}` : 'คุณถึงแรงค์สูงสุดแล้ว'}
               </p>
-              <p className="text-xs font-bold tabular-nums text-emerald-800">{progress}%</p>
+              <p className="text-xs font-bold tabular-nums text-emerald-800 dark:text-emerald-400">{progress}%</p>
             </div>
             <div
               role="progressbar"
@@ -184,14 +219,14 @@ export default function HomePage() {
                   ? `${progress}% และอีก ${pointsToNext} แต้มสู่แรงค์ ${nextRank.name}`
                   : 'ถึงแรงค์สูงสุดแล้ว'
               }
-              className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100"
+              className="mt-2 h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-slate-800"
             >
               <div
                 className="h-full rounded-full bg-linear-to-r from-emerald-500 to-teal-500 transition-[width] duration-500 motion-reduce:transition-none"
                 style={{ width: `${progress}%` }}
               />
             </div>
-            <div className="mt-2 flex justify-between text-xs tabular-nums text-slate-500">
+            <div className="mt-2 flex justify-between text-xs tabular-nums text-slate-500 dark:text-slate-400">
               <span>{currentRank.minPoints} pts</span>
               <span>{nextRank ? `${nextRank.minPoints} pts` : 'แรงค์สูงสุด'}</span>
             </div>
@@ -204,10 +239,10 @@ export default function HomePage() {
         className="mx-auto mt-2 max-w-5xl p-4 sm:px-6 lg:px-8"
       >
         <div className="mb-4">
-          <h2 id="home-actions-heading" className="text-lg font-bold text-slate-900">
+          <h2 id="home-actions-heading" className="text-lg font-bold text-slate-900 dark:text-slate-100">
             เริ่มทำกิจกรรม
           </h2>
-          <p className="mt-1 text-sm text-slate-600">
+          <p className="mt-1 text-sm text-slate-600 dark:text-slate-400">
             เลือกบันทึกกิจกรรม แลกรางวัล หรือดูภาพรวมโครงการ
           </p>
         </div>
@@ -215,7 +250,7 @@ export default function HomePage() {
         <div className="grid gap-3 sm:grid-cols-2">
           <Link
             href="/scan"
-            className="group flex min-h-32 items-center justify-between gap-4 rounded-3xl bg-emerald-700 p-5 text-white shadow-sm shadow-emerald-900/10 transition-colors hover:bg-emerald-800 active:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:col-span-2 sm:p-6"
+            className="group flex min-h-32 items-center justify-between gap-4 rounded-3xl bg-emerald-700 p-5 text-white shadow-sm shadow-emerald-900/10 transition-all duration-150 hover:bg-emerald-800 active:scale-[0.99] active:bg-emerald-900 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-800 sm:col-span-2 sm:p-6"
           >
             <div className="flex min-w-0 items-center gap-4">
               <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-white">
@@ -236,21 +271,21 @@ export default function HomePage() {
 
           <Link
             href="/rewards"
-            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-amber-300 hover:bg-amber-50/50 active:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 sm:p-5"
+            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-150 hover:border-amber-300 hover:bg-amber-50/50 active:scale-[0.99] active:bg-amber-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-600 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-amber-700/60 dark:hover:bg-slate-800/80 sm:p-5"
           >
             <div className="flex min-w-0 items-center gap-3.5">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-amber-800">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-amber-100 text-amber-800 dark:bg-amber-950/60 dark:text-amber-300">
                 <Gift className="h-6 w-6" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h3 className="font-bold text-slate-900">แลกของรางวัล</h3>
-                <p className="mt-1 text-sm leading-5 text-slate-600">
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">แลกของรางวัล</h3>
+                <p className="mt-1 text-sm leading-5 text-slate-600 dark:text-slate-400">
                   ใช้แต้มแลกของที่ระลึกหรือคูปอง
                 </p>
               </div>
             </div>
             <ArrowRight
-              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-amber-700 motion-reduce:transition-none"
+              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-amber-700 dark:group-hover:text-amber-400 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </Link>
@@ -258,21 +293,21 @@ export default function HomePage() {
           {(user.role === 'watcher' || user.role === 'admin') && (
             <Link
               href="/watcher"
-              className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-sky-200 bg-sky-50 p-4 transition-colors hover:border-sky-300 hover:bg-sky-100/70 active:bg-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 sm:p-5"
+              className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-sky-200 bg-sky-50 p-4 transition-all duration-150 hover:border-sky-300 hover:bg-sky-100/70 active:scale-[0.99] active:bg-sky-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-sky-700 dark:border-sky-900/60 dark:bg-sky-950/40 dark:hover:border-sky-700 dark:hover:bg-sky-950/70 sm:p-5"
             >
               <div className="flex min-w-0 items-center gap-3.5">
                 <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-700 text-white">
                   <ShieldCheck className="h-6 w-6" aria-hidden="true" />
                 </span>
                 <div className="min-w-0">
-                  <h3 className="font-bold text-sky-950">เมนูทีม Watchers</h3>
-                  <p className="mt-1 text-sm leading-5 text-sky-800">
+                  <h3 className="font-bold text-sky-950 dark:text-sky-100">เมนูทีม Watchers</h3>
+                  <p className="mt-1 text-sm leading-5 text-sky-800 dark:text-sky-300">
                     บันทึกปริมาตรน้ำและตรวจความสะอาด
                   </p>
                 </div>
               </div>
               <ArrowRight
-                className="h-5 w-5 shrink-0 text-sky-700 transition-transform group-hover:translate-x-1 motion-reduce:transition-none"
+                className="h-5 w-5 shrink-0 text-sky-700 transition-transform group-hover:translate-x-1 dark:text-sky-400 motion-reduce:transition-none"
                 aria-hidden="true"
               />
             </Link>
@@ -280,21 +315,21 @@ export default function HomePage() {
 
           <Link
             href="/dashboard"
-            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-colors hover:border-teal-300 hover:bg-teal-50/50 active:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 sm:p-5"
+            className="group flex min-h-28 items-center justify-between gap-4 rounded-3xl border border-slate-200 bg-white p-4 shadow-sm transition-all duration-150 hover:border-teal-300 hover:bg-teal-50/50 active:scale-[0.99] active:bg-teal-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-700 dark:border-slate-800 dark:bg-slate-900 dark:hover:border-teal-700/60 dark:hover:bg-slate-800/80 sm:p-5"
           >
             <div className="flex min-w-0 items-center gap-3.5">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-100 text-teal-800">
+              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-teal-100 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">
                 <BarChart3 className="h-6 w-6" aria-hidden="true" />
               </span>
               <div className="min-w-0">
-                <h3 className="font-bold text-slate-900">สถิติโครงการ</h3>
-                <p className="mt-1 text-sm leading-5 text-slate-600">
+                <h3 className="font-bold text-slate-900 dark:text-slate-100">สถิติโครงการ</h3>
+                <p className="mt-1 text-sm leading-5 text-slate-600 dark:text-slate-400">
                   ดูยอดลดคาร์บอนและกิจกรรมล่าสุด
                 </p>
               </div>
             </div>
             <ArrowRight
-              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-teal-700 motion-reduce:transition-none"
+              className="h-5 w-5 shrink-0 text-slate-400 transition-transform group-hover:translate-x-1 group-hover:text-teal-700 dark:group-hover:text-teal-400 motion-reduce:transition-none"
               aria-hidden="true"
             />
           </Link>
