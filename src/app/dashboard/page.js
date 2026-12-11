@@ -1,21 +1,109 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { supabase } from '@/lib/supabase';
 import { ArrowLeft, User, Globe } from 'lucide-react';
+
+const CARBON_FACTOR_PER_LITER = 0.28;
 
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const [activeTab, setActiveTab] = useState('personal');
+  const [fetching, setFetching] = useState(true);
+  const [personalData, setPersonalData] = useState({
+    totalScans: 0,
+    totalLiters: 0,
+    co2SavedKg: 0,
+    dailyChart: [],
+    recentLogs: [],
+  });
+
+  const [globalData, setGlobalData] = useState({
+    totalScans: 0,
+    totalLiters: 0,
+    co2SavedKg: 0,
+    totalUsers: 0,
+    leaderboard: [],
+  });
+
+  const fetchDashboardData = useCallback(async (currentUser) => {
+    setFetching(true);
+    try {
+      const [logsRes, usersRes] = await Promise.all([
+        supabase.from('user_logs').select('*').order('created_at', { ascending: false }),
+        supabase.from('users').select('id, username, display_name, lifetime_points, total_points, role'),
+      ]);
+
+      const allLogs = logsRes.data || [];
+      const allUsers = usersRes.data || [];
+      const myLogs = allLogs.filter(
+        (item) =>
+          item.user_id === currentUser.id ||
+          item.uid === currentUser.id ||
+          item.username === currentUser.username ||
+          item.student_id === currentUser.username
+      );
+
+      const getMl = (item) =>Number(item.liquid_ml ?? item.volume_ml ?? item.liquid_volume ?? 0) || 0;
+      const myTotalMl = myLogs.reduce((sum, item) => sum + getMl(item), 0);
+      const myTotalLiters = myTotalMl / 1000;
+      const myCo2Saved = myTotalLiters * CARBON_FACTOR_PER_LITER;
+      const last7Days = Array.from({ length: 7 }, (_, i) => {
+      const d = new Date();
+      d.setDate(d.getDate() - (6 - i));
+      const dateKey = d.toISOString().split('T')[0];
+      const label = d.toLocaleDateString('th-TH', { weekday: 'short' });
+      const dayLogs = myLogs.filter((log) => (log.created_at || '').startsWith(dateKey));
+      const liters = dayLogs.reduce((sum, item) => sum + getMl(item), 0) / 1000;
+
+        return {
+          date: dateKey,
+          label,
+          count: dayLogs.length,
+          liters: Number(liters.toFixed(2)),
+        };
+      });
+
+      setPersonalData({
+        totalScans: myLogs.length,
+        totalLiters: myTotalLiters,
+        co2SavedKg: myCo2Saved,
+        dailyChart: last7Days,
+        recentLogs: myLogs.slice(0, 8),
+      });
+
+      const globalTotalMl = allLogs.reduce((sum, item) => sum + getMl(item), 0);
+      const globalTotalLiters = globalTotalMl / 1000;
+      const globalCo2Saved = globalTotalLiters * CARBON_FACTOR_PER_LITER;
+      const sortedLeaderboard = [...allUsers]
+        .sort((a, b) => (b.lifetime_points || 0) - (a.lifetime_points || 0))
+        .slice(0, 5);
+
+      setGlobalData({
+        totalScans: allLogs.length,
+        totalLiters: globalTotalLiters,
+        co2SavedKg: globalCo2Saved,
+        totalUsers: allUsers.length,
+        leaderboard: sortedLeaderboard,
+      });
+    } catch (err) {
+      console.error('Error fetching dashboard stats:', err);
+    } finally {
+      setFetching(false);
+    }
+  }, []);
 
   useEffect(() => {
     if (!authLoading && !user) {
       router.push('/login');
+    } else if (user) {
+      fetchDashboardData(user);
     }
-  }, [user, authLoading, router]);
+  }, [user, authLoading, router, fetchDashboardData]);
 
   if (authLoading || !user) {
     return (
@@ -27,7 +115,6 @@ export default function DashboardPage() {
 
   return (
     <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 pb-16 transition-colors duration-300">
-      {/* Header */}
       <header className="bg-emerald-700 dark:bg-emerald-950 text-white pt-6 pb-8 px-4 shadow-md">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between">
@@ -50,7 +137,6 @@ export default function DashboardPage() {
             </Link>
           </div>
 
-          {/* Segmented Tab Switcher */}
           <div
             role="tablist"
             aria-label="เลือกมุมมองสถิติ"
@@ -90,22 +176,26 @@ export default function DashboardPage() {
       </header>
 
       <section className="max-w-4xl mx-auto px-4 mt-6">
-        {activeTab === 'personal' ? (
-          <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center">
+        {fetching ? (
+          <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center text-sm text-slate-500">
+            กำลังคำนวณข้อมูลจากฐานข้อมูล...
+          </div>
+        ) : activeTab === 'personal' ? (
+          <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
             <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              พื้นที่แสดงสถิติส่วนตัวของ {user.display_name || user.username}
+              โหลดข้อมูลส่วนตัวสำเร็จ ({user.display_name || user.username})
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              (พร้อมเชื่อมต่อข้อมูลใน Commit 2)
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+              เทแยกแล้ว {personalData.totalScans} ครั้ง • {personalData.totalLiters.toFixed(2)} ลิตร • ลดคาร์บอน {personalData.co2SavedKg.toFixed(2)} kg CO₂e
             </p>
           </div>
         ) : (
-          <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 text-center">
+          <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6">
             <p className="text-sm font-bold text-slate-800 dark:text-slate-100">
-              พื้นที่แสดงสถิติภาพรวมทั้งโครงการ
+              โหลดข้อมูลภาพรวมทั้งระบบสำเร็จ ({globalData.totalUsers} สมาชิก)
             </p>
-            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
-              (พร้อมเชื่อมต่อข้อมูลใน Commit 2 & 6)
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
+              เทแยกรวม {globalData.totalScans} ครั้ง • {globalData.totalLiters.toFixed(2)} ลิตร • ลดคาร์บอนรวม {globalData.co2SavedKg.toFixed(2)} kg CO₂e
             </p>
           </div>
         )}
