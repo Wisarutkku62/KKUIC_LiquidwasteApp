@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
+import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
 import { getRankInfo } from '@/lib/gamification';
 import {
@@ -21,6 +22,8 @@ import {
   Trophy,
   Users,
   RefreshCw,
+  Sun,
+  Moon,
 } from 'lucide-react';
 
 const CARBON_FACTOR_PER_LITER = 0.28;
@@ -28,6 +31,7 @@ const CARBON_FACTOR_PER_LITER = 0.28;
 export default function DashboardPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
+  const { theme, toggleTheme } = useTheme();
   const [activeTab, setActiveTab] = useState('personal');
   const [fetching, setFetching] = useState(true);
   const [personalData, setPersonalData] = useState({
@@ -44,6 +48,7 @@ export default function DashboardPage() {
     totalUsers: 0,
     leaderboard: [],
   });
+
   const fetchDashboardData = useCallback(async (currentUser) => {
     setFetching(true);
     try {
@@ -67,12 +72,12 @@ export default function DashboardPage() {
       const myTotalLiters = myTotalMl / 1000;
       const myCo2Saved = myTotalLiters * CARBON_FACTOR_PER_LITER;
       const last7Days = Array.from({ length: 7 }, (_, i) => {
-      const d = new Date();
-      d.setDate(d.getDate() - (6 - i));
-      const dateKey = d.toISOString().split('T')[0];
-      const label = d.toLocaleDateString('th-TH', { weekday: 'short' });
-      const dayLogs = myLogs.filter((log) => (log.created_at || '').startsWith(dateKey));
-      const liters = dayLogs.reduce((sum, item) => sum + getMl(item), 0) / 1000;
+        const d = new Date();
+        d.setDate(d.getDate() - (6 - i));
+        const dateKey = d.toISOString().split('T')[0];
+        const label = d.toLocaleDateString('th-TH', { weekday: 'short' });
+        const dayLogs = myLogs.filter((log) => (log.created_at || '').startsWith(dateKey));
+        const liters = dayLogs.reduce((sum, item) => sum + getMl(item), 0) / 1000;
 
         return {
           date: dateKey,
@@ -157,12 +162,12 @@ export default function DashboardPage() {
 
   return (
     <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 pb-16 transition-colors duration-300">
-      <header className="bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950 text-white pt-6 pb-8 px-4 shadow-md">
+      <header className="bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950 dark:border-b dark:border-emerald-900/50 text-white pt-6 pb-8 px-4 shadow-md">
         <div className="max-w-4xl mx-auto">
           <div className="flex items-center justify-between gap-2">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-bold transition-all active:scale-95"
+              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-bold transition-all active:scale-95"
             >
               <ArrowLeft className="w-4 h-4" />
               <span>หน้าหลัก</span>
@@ -175,18 +180,32 @@ export default function DashboardPage() {
             <div className="flex items-center gap-1.5">
               <button
                 type="button"
+                onClick={toggleTheme}
+                aria-label={theme === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}
+                title={theme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}
+                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 p-2 text-xs font-bold transition-all active:scale-95"
+              >
+                {theme === 'dark' ? (
+                  <Sun className="w-4 h-4 text-amber-300" />
+                ) : (
+                  <Moon className="w-4 h-4" />
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => fetchDashboardData(user)}
                 disabled={fetching}
                 aria-label="รีเฟรชข้อมูลสถิติ"
                 title="รีเฟรชข้อมูล"
-                className="inline-flex items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 p-2 text-xs font-bold transition-all active:scale-95 disabled:opacity-50"
+                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 p-2 text-xs font-bold transition-all active:scale-95 disabled:opacity-50"
               >
                 <RefreshCw className={`w-4 h-4 ${fetching ? 'animate-spin' : ''}`} />
               </button>
 
               <Link
                 href="/profile"
-                className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-bold transition-all active:scale-95"
+                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-bold transition-all active:scale-95"
               >
                 <User className="w-4 h-4" />
                 <span className="hidden sm:inline">โปรไฟล์</span>
@@ -321,7 +340,7 @@ export default function DashboardPage() {
                 </div>
 
                 <div className="rounded-3xl border border-emerald-200/80 dark:border-emerald-900/60 bg-linear-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/40 p-5 flex items-center gap-4">
-                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-600 text-white shadow-xs">
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-600 dark:bg-emerald-800 text-white shadow-xs">
                     <Sparkles className="h-6 w-6" />
                   </div>
                   <div className="min-w-0">
@@ -426,7 +445,7 @@ export default function DashboardPage() {
                       </p>
                       <Link
                         href="/scan"
-                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-4 py-2.5 text-xs font-bold text-white transition active:scale-95"
+                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-900 dark:hover:bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white transition active:scale-95"
                       >
                         <QrCode className="w-4 h-4" />
                         <span>ไปหน้าบันทึกการเทแยกน้ำ</span>
