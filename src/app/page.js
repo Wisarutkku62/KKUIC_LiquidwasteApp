@@ -66,7 +66,7 @@ export default function HomePage() {
       <header className="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 text-white shadow-lg shadow-emerald-950/10 dark:border-b dark:border-emerald-900/50 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950">
         <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />
         <div className="relative mx-auto max-w-5xl px-4 py-6 sm:px-6 sm:py-8 lg:px-8">
-          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-5 lg:grid-cols-[minmax(0,1fr)_minmax(19rem,0.85fr)_auto] lg:items-center lg:gap-x-6">
+          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-x-3 gap-y-5 lg:grid-cols-[1fr_auto_1fr] lg:items-start lg:gap-x-6">
             <Link
               href="/profile"
               className="group order-1 flex min-w-0 items-center gap-4 rounded-2xl transition-opacity hover:opacity-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"

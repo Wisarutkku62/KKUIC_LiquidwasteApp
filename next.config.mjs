@@ -4,19 +4,19 @@ const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL
   : null;
 
 const nextConfig = {
-  allowedDevOrigins: ["192.168.1.160", "localhost"],
+  allowedDevOrigins: ["10.54.52.168", "192.168.1.160", "localhost"],
   /* config options here */
   images: {
     remotePatterns: supabaseUrl
       ? [
-          {
-            protocol: supabaseUrl.protocol.slice(0, -1),
-            hostname: supabaseUrl.hostname,
-            port: supabaseUrl.port,
-            pathname: "/storage/v1/object/public/**",
-            search: "",
-          },
-        ]
+        {
+          protocol: supabaseUrl.protocol.slice(0, -1),
+          hostname: supabaseUrl.hostname,
+          port: supabaseUrl.port,
+          pathname: "/storage/v1/object/public/**",
+          search: "",
+        },
+      ]
       : [],
   },
   experimental: {
