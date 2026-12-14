@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
@@ -35,17 +35,7 @@ export default function ProfilePage() {
   const [toast, setToast] = useState({ type: '', text: '' });
   const [personalStats, setPersonalStats] = useState({ totalScans: 0, totalLiquidMl: 0 });
 
-  useEffect(() => {
-    if (!loading && !user) {
-      router.push('/login');
-    } else if (user) {
-      setNewName(user.display_name || user.username || '');
-      setAvatarPreview(user.picture_url || '');
-      fetchUserSummary(user);
-    }
-  }, [user, loading, router]);
-
-  const fetchUserSummary = async (currentUser) => {
+  const fetchUserSummary = useCallback(async (currentUser) => {
     try {
       const { data, error } = await supabase.from('user_logs').select('*');
       if (error || !data) return;
@@ -71,7 +61,15 @@ export default function ProfilePage() {
     } catch (err) {
       console.error('Error loading summary:', err);
     }
-  };
+  }, []);
+
+  useEffect(() => {
+    if (!loading && !user) {
+      router.push('/login');
+    } else if (user) {
+      fetchUserSummary(user);
+    }
+  }, [user, loading, router, fetchUserSummary]);
 
   const resizeImageToDataUrl = (file) =>
     new Promise((resolve, reject) => {
@@ -196,6 +194,7 @@ export default function ProfilePage() {
   const RoleIcon = roleInfo.icon;
   const ThemeIcon = theme === 'dark' ? Moon : Sun;
   const initialLetter = (newName || user.display_name || user.username || 'U').charAt(0).toUpperCase();
+  const currentAvatar = avatarPreview || user.picture_url || '';
 
   return (
     <div className="min-h-dvh bg-slate-50 dark:bg-slate-950 pb-20 transition-colors duration-300">
@@ -238,9 +237,9 @@ export default function ProfilePage() {
                 aria-label="เปลี่ยนรูปโปรไฟล์"
                 className="group relative w-24 h-24 rounded-full overflow-hidden bg-linear-to-br from-emerald-600 to-teal-700 dark:from-emerald-800 dark:to-teal-900 text-white text-3xl font-extrabold flex items-center justify-center shadow-md ring-4 ring-white dark:ring-slate-900 transition-transform active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-emerald-600 disabled:opacity-60"
               >
-                {avatarPreview ? (
+                {currentAvatar ? (
                   <img
-                    src={avatarPreview}
+                    src={currentAvatar}
                     alt=""
                     className="w-full h-full object-cover"
                   />
@@ -351,7 +350,10 @@ export default function ProfilePage() {
               {!isEditingName && (
                 <button
                   type="button"
-                  onClick={() => setIsEditingName(true)}
+                  onClick={() => {
+                    setNewName(user.display_name || user.username || '');
+                    setIsEditingName(true);
+                  }}
                   className="min-h-11 px-2 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-400 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                 >
                   แก้ไข

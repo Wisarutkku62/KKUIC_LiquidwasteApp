@@ -51,7 +51,6 @@ export default function DashboardPage() {
   });
 
   const fetchDashboardData = useCallback(async (currentUser) => {
-    setFetching(true);
     try {
       const [logsRes, usersRes] = await Promise.all([
         supabase.from('user_logs').select('*').order('created_at', { ascending: false }),
@@ -192,7 +191,10 @@ export default function DashboardPage() {
 
               <button
                 type="button"
-                onClick={() => fetchDashboardData(user)}
+                onClick={() => {
+                  setFetching(true);
+                  fetchDashboardData(user);
+                }}
                 disabled={fetching}
                 aria-label="รีเฟรชข้อมูลสถิติ"
                 title="รีเฟรชข้อมูล"
