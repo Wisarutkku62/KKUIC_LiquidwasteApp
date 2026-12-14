@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
@@ -16,8 +16,10 @@ import {
   Loader2,
   LockKeyhole,
   LogIn,
+  Mail,
   Moon,
   Recycle,
+  Send,
   ShieldCheck,
   Sun,
   UserPlus,
@@ -34,7 +36,11 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [displayName, setDisplayName] = useState('');
   const [role, setRole] = useState('user');
+  const [watcherEmail, setWatcherEmail] = useState('');
   const [passcode, setPasscode] = useState('');
+  const [sendingOtp, setSendingOtp] = useState(false);
+  const [otpCooldown, setOtpCooldown] = useState(0);
+  const [otpSentMsg, setOtpSentMsg] = useState('');
   const [needStaffPasscode, setNeedStaffPasscode] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
@@ -42,16 +48,62 @@ export default function LoginPage() {
   const [successMsg, setSuccessMsg] = useState('');
   const errorSummaryRef = useRef(null);
 
+  useEffect(() => {
+    if (otpCooldown <= 0) return;
+    const timer = setInterval(() => {
+      setOtpCooldown((prev) => (prev > 0 ? prev - 1 : 0));
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [otpCooldown]);
+
   const switchMode = (newMode) => {
     setMode(newMode);
     setErrorMsg('');
     setFieldErrors({});
     setSuccessMsg('');
+    setOtpSentMsg('');
     setPassword('');
     setConfirmPassword('');
     setRole('user');
+    setWatcherEmail('');
     setPasscode('');
     setNeedStaffPasscode(false);
+  };
+
+  const handleSendOtp = async () => {
+    setErrorMsg('');
+    setOtpSentMsg('');
+    setFieldErrors((prev) => ({ ...prev, 'watcher-email': undefined }));
+
+    if (!watcherEmail.trim() || !watcherEmail.includes('@')) {
+      setFieldErrors((prev) => ({
+        ...prev,
+        'watcher-email': 'กรุณากรอกอีเมลให้ถูกต้องก่อนกดรับรหัส OTP',
+      }));
+      return;
+    }
+
+    setSendingOtp(true);
+    try {
+      const res = await fetch('/api/send-watcher-otp', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ email: watcherEmail }),
+      });
+      const data = await res.json();
+
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'ส่งรหัส OTP ไม่สำเร็จ');
+      }
+
+      setOtpSentMsg(data.message);
+      setOtpCooldown(60);
+    } catch (err) {
+      setErrorMsg(err.message);
+      requestAnimationFrame(() => errorSummaryRef.current?.focus());
+    } finally {
+      setSendingOtp(false);
+    }
   };
 
   const handleSubmit = async (e) => {
@@ -83,11 +135,7 @@ export default function LoginPage() {
         'กรุณากรอกชื่อ-นามสกุลที่เคยลงทะเบียนไว้เพื่อยืนยันตัวตน';
     }
 
-    if (
-      mode !== 'login' &&
-      password &&
-      password !== confirmPassword
-    ) {
+    if (mode !== 'login' && password && password !== confirmPassword) {
       validationErrors['confirm-password'] =
         mode === 'forgot'
           ? 'รหัสผ่านใหม่และยืนยันรหัสผ่านไม่ตรงกัน'
@@ -95,7 +143,7 @@ export default function LoginPage() {
     }
 
     if (mode === 'register' && role === 'watcher' && !passcode.trim()) {
-      validationErrors['staff-passcode'] = 'กรุณากรอกรหัสเชิญสำหรับผู้ตรวจจุด';
+      validationErrors['staff-passcode'] = 'กรุณากรอกรหัส OTP ที่ได้รับทางอีเมล';
     }
 
     if (Object.keys(validationErrors).length > 0) {
@@ -137,7 +185,9 @@ export default function LoginPage() {
         setPassword('');
         setConfirmPassword('');
         setRole('user');
+        setWatcherEmail('');
         setPasscode('');
+        setOtpSentMsg('');
         setSuccessMsg('สมัครสมาชิกเรียบร้อยแล้ว! กรุณากรอกรหัสผ่านเพื่อเข้าสู่ระบบ');
       } else if (mode === 'forgot') {
         await resetPassword({
@@ -157,7 +207,7 @@ export default function LoginPage() {
     } catch (err) {
       setErrorMsg(err.message);
       requestAnimationFrame(() => errorSummaryRef.current?.focus());
-      if (err.message.includes('รหัสยืนยันตำแหน่ง') || err.message.includes('รหัสเชิญ')) {
+      if (err.message.includes('รหัสยืนยัน') || err.message.includes('รหัสเชิญ')) {
         setNeedStaffPasscode(true);
       }
     } finally {
@@ -353,18 +403,20 @@ export default function LoginPage() {
                 role="alert"
               >
                 <p id="login-error-heading">{errorMsg}</p>
-                {Object.keys(fieldErrors).length > 1 && (
+                {Object.keys(fieldErrors).filter((k) => fieldErrors[k]).length > 1 && (
                   <ul className="mt-2 list-inside list-disc space-y-1">
-                    {Object.entries(fieldErrors).map(([field, message]) => (
-                      <li key={field}>
-                        <a
-                          href={`#${field}`}
-                          className="underline underline-offset-2 hover:text-red-900 dark:hover:text-red-200"
-                        >
-                          {message}
-                        </a>
-                      </li>
-                    ))}
+                    {Object.entries(fieldErrors)
+                      .filter(([, message]) => Boolean(message))
+                      .map(([field, message]) => (
+                        <li key={field}>
+                          <a
+                            href={`#${field}`}
+                            className="underline underline-offset-2 hover:text-red-900 dark:hover:text-red-200"
+                          >
+                            {message}
+                          </a>
+                        </li>
+                      ))}
                   </ul>
                 )}
               </div>
@@ -556,44 +608,97 @@ export default function LoginPage() {
 
             {((mode === 'register' && role === 'watcher') ||
               (mode === 'forgot' && needStaffPasscode)) && (
-              <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-900/70 dark:bg-amber-950/40">
-                <label
-                  htmlFor="staff-passcode"
-                  className="block text-sm font-semibold text-amber-900 dark:text-amber-300"
-                >
-                  รหัสเชิญสำหรับผู้ตรวจจุด (One-Time Invite Code){' '}
-                  <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
-                </label>
-                <div className="relative">
-                  <LockKeyhole
-                    className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700 dark:text-amber-400"
-                    aria-hidden="true"
-                  />
-                  <input
-                    id="staff-passcode"
-                    type="text"
-                    autoComplete="off"
-                    aria-invalid={Boolean(fieldErrors['staff-passcode'])}
-                    aria-describedby={
-                      fieldErrors['staff-passcode'] ? 'staff-passcode-error' : undefined
-                    }
-                    value={passcode}
-                    onChange={(e) => setPasscode(e.target.value.toUpperCase())}
-                    placeholder="เช่น WCH-2026-XXXX"
-                    className="w-full rounded-xl border border-amber-300 bg-white py-3 pl-10 pr-4 text-base font-medium uppercase tracking-wider text-slate-900 outline-none transition placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 dark:border-amber-800/80 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 sm:text-sm"
-                  />
-                </div>
-                {fieldErrors['staff-passcode'] && (
-                  <p
-                    id="staff-passcode-error"
-                    className="text-xs font-medium text-red-700 dark:text-red-400"
+              <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-900/70 dark:bg-amber-950/40">
+                <div>
+                  <label
+                    htmlFor="watcher-email"
+                    className="mb-1.5 block text-sm font-semibold text-amber-900 dark:text-amber-300"
                   >
-                    {fieldErrors['staff-passcode']}
+                    อีเมลสถาบันสำหรับรับรหัส OTP{' '}
+                    <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
+                  </label>
+                  <div className="flex flex-col gap-2 sm:flex-row">
+                    <div className="relative flex-1">
+                      <Mail
+                        className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700 dark:text-amber-400"
+                        aria-hidden="true"
+                      />
+                      <input
+                        id="watcher-email"
+                        type="email"
+                        autoComplete="email"
+                        value={watcherEmail}
+                        onChange={(e) => setWatcherEmail(e.target.value)}
+                        placeholder="example@kkumail.com"
+                        className="w-full rounded-xl border border-amber-300 bg-white py-3 pl-10 pr-3 text-sm font-medium text-slate-900 outline-none transition placeholder:font-normal placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 dark:border-amber-800/80 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleSendOtp}
+                      disabled={sendingOtp || otpCooldown > 0}
+                      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-amber-600 px-4 text-xs font-bold text-white transition hover:bg-amber-700 active:scale-95 disabled:cursor-not-allowed disabled:bg-slate-400 dark:bg-amber-700 dark:hover:bg-amber-600 dark:disabled:bg-slate-700"
+                    >
+                      {sendingOtp ? (
+                        <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      ) : (
+                        <Send className="h-3.5 w-3.5" aria-hidden="true" />
+                      )}
+                      {otpCooldown > 0 ? `ส่งใหม่ (${otpCooldown}s)` : 'ขอรหัส OTP'}
+                    </button>
+                  </div>
+                  {fieldErrors['watcher-email'] && (
+                    <p className="mt-1 text-xs font-medium text-red-700 dark:text-red-400">
+                      {fieldErrors['watcher-email']}
+                    </p>
+                  )}
+                  {otpSentMsg && (
+                    <p className="mt-1.5 flex items-center gap-1.5 text-xs font-semibold text-emerald-800 dark:text-emerald-400">
+                      <CheckCircle2 className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                      {otpSentMsg}
+                    </p>
+                  )}
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="staff-passcode"
+                    className="mb-1.5 block text-sm font-semibold text-amber-900 dark:text-amber-300"
+                  >
+                    รหัส OTP ที่ได้รับทางอีเมล{' '}
+                    <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
+                  </label>
+                  <div className="relative">
+                    <LockKeyhole
+                      className="absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-amber-700 dark:text-amber-400"
+                      aria-hidden="true"
+                    />
+                    <input
+                      id="staff-passcode"
+                      type="text"
+                      autoComplete="off"
+                      aria-invalid={Boolean(fieldErrors['staff-passcode'])}
+                      aria-describedby={
+                        fieldErrors['staff-passcode'] ? 'staff-passcode-error' : undefined
+                      }
+                      value={passcode}
+                      onChange={(e) => setPasscode(e.target.value.toUpperCase())}
+                      placeholder="เช่น WCH-123456"
+                      className="w-full rounded-xl border border-amber-300 bg-white py-3 pl-10 pr-4 text-base font-medium uppercase tracking-wider text-slate-900 outline-none transition placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 dark:border-amber-800/80 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 sm:text-sm"
+                    />
+                  </div>
+                  {fieldErrors['staff-passcode'] && (
+                    <p
+                      id="staff-passcode-error"
+                      className="mt-1 text-xs font-medium text-red-700 dark:text-red-400"
+                    >
+                      {fieldErrors['staff-passcode']}
+                    </p>
+                  )}
+                  <p className="mt-1.5 text-xs leading-5 text-amber-800 dark:text-amber-400">
+                    รหัส OTP มีอายุ 10 นาที และใช้ได้เพียง 1 ครั้งต่อการสมัคร
                   </p>
-                )}
-                <p className="text-xs leading-5 text-amber-800 dark:text-amber-400">
-                  รหัสเชิญใช้ได้เพียง 1 ครั้งต่อบัญชี กรุณาขอรับรหัสจากผู้ดูแลโครงการ
-                </p>
+                </div>
               </div>
             )}
 
