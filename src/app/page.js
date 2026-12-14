@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
 import { getRankInfo } from '@/lib/gamification'
+import RankIcon from '@/components/RankIcon'
 import {
   ArrowRight,
   Flame,
@@ -90,7 +91,8 @@ export default function HomePage() {
                 <span
                   className={`mt-2 inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold ${currentRank.bg} ${currentRank.color}`}
                 >
-                  {currentRank.badge} {currentRank.name}
+                  <RankIcon rank={currentRank} className="h-3.5 w-3.5" />
+                  {currentRank.name}
                 </span>
               </div>
             </Link>
@@ -178,7 +180,7 @@ export default function HomePage() {
             <div className="min-w-0 rounded-2xl bg-slate-50 p-3.5 dark:bg-slate-800/70">
               <p className="text-xs font-medium text-slate-500 dark:text-slate-400">แรงค์ปัจจุบัน</p>
               <p className={`mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${currentRank.bg} ${currentRank.color}`}>
-                <span aria-hidden="true">{currentRank.badge}</span>
+                <RankIcon rank={currentRank} className="h-3.5 w-3.5 shrink-0" />
                 <span className="wrap-break-word">{currentRank.name}</span>
               </p>
             </div>
@@ -188,7 +190,7 @@ export default function HomePage() {
               </p>
               {nextRank ? (
                 <p className={`mt-1.5 inline-flex max-w-full items-center gap-1.5 rounded-full px-2.5 py-1 text-xs font-bold ${nextRank.bg} ${nextRank.color}`}>
-                  <span aria-hidden="true">{nextRank.badge}</span>
+                  <RankIcon rank={nextRank} className="h-3.5 w-3.5 shrink-0" />
                   <span className="wrap-break-word">{nextRank.name}</span>
                 </p>
               ) : (
