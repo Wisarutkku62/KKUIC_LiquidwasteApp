@@ -49,6 +49,7 @@ export default function LoginPage() {
     setSuccessMsg('');
     setPassword('');
     setConfirmPassword('');
+    setRole('user');
     setPasscode('');
     setNeedStaffPasscode(false);
   };
@@ -93,6 +94,10 @@ export default function LoginPage() {
           : 'รหัสผ่านและยืนยันรหัสผ่านไม่ตรงกัน';
     }
 
+    if (mode === 'register' && role === 'watcher' && !passcode.trim()) {
+      validationErrors['staff-passcode'] = 'กรุณากรอกรหัสเชิญสำหรับผู้ตรวจจุด';
+    }
+
     if (Object.keys(validationErrors).length > 0) {
       setFieldErrors(validationErrors);
       const errorMessages = Object.values(validationErrors);
@@ -118,17 +123,20 @@ export default function LoginPage() {
           router.push('/');
         }
       } else if (mode === 'register') {
+        const safeRole = role === 'watcher' ? 'watcher' : 'user';
+
         await register({
           username,
           password,
           displayName,
-          role,
-          passcode,
+          role: safeRole,
+          passcode: safeRole === 'watcher' ? passcode : '',
         });
 
         setMode('login');
         setPassword('');
         setConfirmPassword('');
+        setRole('user');
         setPasscode('');
         setSuccessMsg('สมัครสมาชิกเรียบร้อยแล้ว! กรุณากรอกรหัสผ่านเพื่อเข้าสู่ระบบ');
       } else if (mode === 'forgot') {
@@ -149,7 +157,7 @@ export default function LoginPage() {
     } catch (err) {
       setErrorMsg(err.message);
       requestAnimationFrame(() => errorSummaryRef.current?.focus());
-      if (err.message.includes('รหัสยืนยันตำแหน่ง')) {
+      if (err.message.includes('รหัสยืนยันตำแหน่ง') || err.message.includes('รหัสเชิญ')) {
         setNeedStaffPasscode(true);
       }
     } finally {
@@ -522,11 +530,10 @@ export default function LoginPage() {
                 <legend className="mb-2 block text-sm font-semibold text-slate-700 dark:text-slate-300">
                   เลือกตำแหน่งผู้ใช้งาน
                 </legend>
-                <div className="grid grid-cols-3 gap-2">
+                <div className="grid grid-cols-2 gap-2.5">
                   {[
                     { id: 'user', label: 'นักศึกษา', Icon: GraduationCap },
                     { id: 'watcher', label: 'ผู้ตรวจจุด', Icon: Eye },
-                    { id: 'admin', label: 'แอดมิน', Icon: ShieldCheck },
                   ].map(({ id, label, Icon }) => (
                     <button
                       key={id}
@@ -547,14 +554,15 @@ export default function LoginPage() {
               </fieldset>
             )}
 
-            {((mode === 'register' && (role === 'watcher' || role === 'admin')) ||
+            {((mode === 'register' && role === 'watcher') ||
               (mode === 'forgot' && needStaffPasscode)) && (
               <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50/80 p-4 dark:border-amber-900/70 dark:bg-amber-950/40">
                 <label
                   htmlFor="staff-passcode"
                   className="block text-sm font-semibold text-amber-900 dark:text-amber-300"
                 >
-                  รหัสยืนยันตำแหน่งเจ้าหน้าที่ (Watcher / Admin)
+                  รหัสเชิญสำหรับผู้ตรวจจุด (One-Time Invite Code){' '}
+                  <span className="text-red-600 dark:text-red-400" aria-hidden="true">*</span>
                 </label>
                 <div className="relative">
                   <LockKeyhole
@@ -563,17 +571,28 @@ export default function LoginPage() {
                   />
                   <input
                     id="staff-passcode"
-                    type="password"
+                    type="text"
                     autoComplete="off"
+                    aria-invalid={Boolean(fieldErrors['staff-passcode'])}
+                    aria-describedby={
+                      fieldErrors['staff-passcode'] ? 'staff-passcode-error' : undefined
+                    }
                     value={passcode}
-                    onChange={(e) => setPasscode(e.target.value)}
-                    placeholder="กรอกรหัสยืนยันสิทธิ์จากทีมงาน"
-                    className="w-full rounded-xl border border-amber-300 bg-white py-3 pl-10 pr-4 text-base font-medium text-slate-900 outline-none transition placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 dark:border-amber-800/80 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 sm:text-sm"
+                    onChange={(e) => setPasscode(e.target.value.toUpperCase())}
+                    placeholder="เช่น WCH-2026-XXXX"
+                    className="w-full rounded-xl border border-amber-300 bg-white py-3 pl-10 pr-4 text-base font-medium uppercase tracking-wider text-slate-900 outline-none transition placeholder:font-normal placeholder:normal-case placeholder:tracking-normal placeholder:text-slate-400 focus:border-amber-500 focus:ring-4 focus:ring-amber-500/10 dark:border-amber-800/80 dark:bg-slate-900 dark:text-white dark:placeholder:text-slate-500 sm:text-sm"
                   />
                 </div>
+                {fieldErrors['staff-passcode'] && (
+                  <p
+                    id="staff-passcode-error"
+                    className="text-xs font-medium text-red-700 dark:text-red-400"
+                  >
+                    {fieldErrors['staff-passcode']}
+                  </p>
+                )}
                 <p className="text-xs leading-5 text-amber-800 dark:text-amber-400">
-                  - สำหรับทดสอบ: ผู้ตรวจใช้ <code className="font-bold">WATCHER2026</code> / แอดมินใช้{' '}
-                  <code className="font-bold">ADMIN2026</code>
+                  รหัสเชิญใช้ได้เพียง 1 ครั้งต่อบัญชี กรุณาขอรับรหัสจากผู้ดูแลโครงการ
                 </p>
               </div>
             )}
