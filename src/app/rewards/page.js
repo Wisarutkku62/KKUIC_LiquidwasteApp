@@ -6,6 +6,7 @@ import { useRouter } from 'next/navigation';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useDialog } from '@/context/DialogContext';
 import { getRankInfo } from '@/lib/gamification';
 import {
   ArrowLeft,
@@ -29,6 +30,7 @@ export default function RewardsPage() {
   const router = useRouter();
   const { user, loading: authLoading, refreshUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { toast, confirm } = useDialog();
   const [rewards, setRewards] = useState([]);
   const [redemptions, setRedemptions] = useState([]);
   const [loading, setLoading] = useState(true);
@@ -92,24 +94,33 @@ export default function RewardsPage() {
 
   const handleRedeem = async (reward) => {
     if (!user || !currentUserId) {
-      setErrorMsg('กรุณาล็อกอินก่อนทำการแลกของรางวัล');
+      const msg = 'กรุณาล็อกอินก่อนทำการแลกของรางวัล';
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
 
     const currentPoints = user.total_points || 0;
     if (currentPoints < reward.points_required) {
-      setErrorMsg('คะแนนสะสมของคุณไม่เพียงพอสำหรับการแลกของรางวัลนี้');
+      const msg = 'คะแนนสะสมของคุณไม่เพียงพอสำหรับการแลกของรางวัลนี้';
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
 
     if (reward.stock !== null && reward.stock <= 0) {
-      setErrorMsg('ขออภัย ของรางวัลนี้หมดชั่วคราว');
+      const msg = 'ขออภัย ของรางวัลนี้หมดชั่วคราว';
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
 
-    const confirmRedeem = window.confirm(
-      `ยืนยันการแลก "${reward.title}" ด้วยคะแนน ${reward.points_required} แต้ม ใช่หรือไม่?`
-    );
+    const confirmRedeem = await confirm({
+      title: 'ยืนยันการแลกของรางวัล',
+      message: `ต้องการใช้คะแนน ${Number(reward.points_required || 0).toLocaleString()} แต้ม เพื่อแลก "${reward.title}" ใช่หรือไม่?`,
+      confirmText: 'ยืนยันแลกรางวัล',
+      cancelText: 'ยกเลิก',
+    });
     if (!confirmRedeem) return;
 
     setRedeemingId(reward.id);
@@ -150,11 +161,15 @@ export default function RewardsPage() {
       if (refreshUser) await refreshUser();
       await fetchRewardsAndHistory();
 
-      setSuccessMsg(`แลกสำเร็จ! รหัสรับของรางวัลของคุณคือ ${newRedeemCode}`);
+      const msg = `แลกสำเร็จ! รหัสรับของรางวัลของคุณคือ ${newRedeemCode}`;
+      setSuccessMsg(msg);
+      toast.success(msg);
       setActiveTab('history');
     } catch (err) {
       console.error('Error redeeming reward:', err?.message);
-      setErrorMsg(err?.message || 'เกิดข้อผิดพลาดในการแลกของรางวัล กรุณาลองใหม่');
+      const msg = err?.message || 'เกิดข้อผิดพลาดในการแลกของรางวัล กรุณาลองใหม่';
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setRedeemingId(null);
     }
