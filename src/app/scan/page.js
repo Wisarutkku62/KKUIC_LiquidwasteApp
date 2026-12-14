@@ -21,11 +21,13 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useDialog } from '@/context/DialogContext';
 
 export default function ScanPage() {
   const router = useRouter();
   const { user, loading: authLoading, refreshUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { toast } = useDialog();
   const [file, setFile] = useState(null);
   const [previewUrl, setPreviewUrl] = useState(null);
   const [locationId, setLocationId] = useState('point-1');
@@ -146,7 +148,7 @@ export default function ScanPage() {
       if (updateUserError) throw updateUserError;
 
       if (refreshUser) await refreshUser();
-      alert(`บันทึกสำเร็จ! คุณได้รับ +${earnedPoints} แต้ม (ทำต่อเนื่อง: ${newStreak} วัน)`);
+      toast.success(`บันทึกสำเร็จ! คุณได้รับ +${earnedPoints} แต้ม (ทำต่อเนื่อง: ${newStreak} วัน)`);
       router.push('/');
     } catch (err) {
       console.error('Error submitting waste log:', err);
