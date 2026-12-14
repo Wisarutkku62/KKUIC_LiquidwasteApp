@@ -12,15 +12,22 @@ export async function POST(request) {
       );
     }
 
-    const normalizedCode = inviteCode.trim().toUpperCase();
+    const normalizedCode = inviteCode.trim();
 
     const { data: invite, error } = await supabase
       .from('watcher_invites')
       .select('*')
-      .eq('code', normalizedCode)
-      .single();
+      .ilike('code', normalizedCode)
+      .maybeSingle();
 
-    if (error || !invite) {
+    if (error) {
+      return NextResponse.json(
+        { valid: false, message: `ไม่สามารถตรวจสอบฐานข้อมูลได้: ${error.message}` },
+        { status: 500 }
+      );
+    }
+
+    if (!invite) {
       return NextResponse.json(
         { valid: false, message: 'รหัสเชิญไม่ถูกต้อง กรุณาติดต่อผู้ดูแลโครงการ' },
         { status: 403 }
@@ -41,7 +48,7 @@ export async function POST(request) {
       );
     }
 
-    await supabase
+    const { error: updateError } = await supabase
       .from('watcher_invites')
       .update({
         is_used: true,
@@ -49,6 +56,13 @@ export async function POST(request) {
         used_at: new Date().toISOString(),
       })
       .eq('id', invite.id);
+
+    if (updateError) {
+      return NextResponse.json(
+        { valid: false, message: `อัปเดตสถานะรหัสเชิญไม่สำเร็จ: ${updateError.message}` },
+        { status: 500 }
+      );
+    }
 
     return NextResponse.json({ valid: true });
   } catch (err) {

@@ -38,7 +38,7 @@ export function AuthProvider({ children }) {
     initAuth();
   }, []);
 
-    const login = async (username, password) => {
+  const login = async (username, password) => {
     const cleanId = username.trim().toLowerCase();
 
     const { data, error } = await supabase
@@ -60,19 +60,18 @@ export function AuthProvider({ children }) {
     return data;
   };
 
-    const register = async ({ username, password, displayName, role, passcode }) => {
+  const register = async ({ username, password, displayName, role, passcode }) => {
     const cleanId = username.trim().toLowerCase();
 
     if (!password || password.length < 4) {
       throw new Error('กรุณาตั้งรหัสผ่านอย่างน้อย 4 ตัวอักษร');
     }
 
-    if (role === 'watcher' && passcode !== 'WATCHER2026') {
-      throw new Error('รหัสยืนยันตำแหน่ง "ผู้ตรวจจุด (Watcher)" ไม่ถูกต้อง');
+    if (role === 'admin') {
+      throw new Error('ไม่อนุญาตให้สมัครบัญชีผู้ดูแลระบบผ่านหน้าเว็บไซต์');
     }
-    if (role === 'admin' && passcode !== 'ADMIN2026') {
-      throw new Error('รหัสยืนยันตำแหน่ง "ผู้ดูแลระบบ (Admin)" ไม่ถูกต้อง');
-    }
+
+    const safeRole = role === 'watcher' ? 'watcher' : 'user';
 
     const { data: existing } = await supabase
       .from('users')
@@ -84,6 +83,22 @@ export function AuthProvider({ children }) {
       throw new Error('รหัสนักศึกษา / ชื่อผู้ใช้นี้ถูกใช้งานแล้ว กรุณาเข้าสู่ระบบ');
     }
 
+    if (safeRole === 'watcher') {
+      const verifyRes = await fetch('/api/verify-watcher', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          inviteCode: passcode,
+          username: cleanId,
+        }),
+      });
+
+      const verifyData = await verifyRes.json();
+      if (!verifyRes.ok || !verifyData.valid) {
+        throw new Error(verifyData.message || 'รหัสเชิญสำหรับผู้ตรวจจุดไม่ถูกต้อง');
+      }
+    }
+
     const { data: newUser, error: insertError } = await supabase
       .from('users')
       .insert([
@@ -91,7 +106,7 @@ export function AuthProvider({ children }) {
           line_user_id: cleanId,
           password: password,
           display_name: displayName.trim(),
-          role: role,
+          role: safeRole,
           total_points: 0,
           lifetime_points: 0,
         },
@@ -106,7 +121,7 @@ export function AuthProvider({ children }) {
     return newUser;
   };
 
-    const resetPassword = async ({ username, displayName, newPassword, passcode }) => {
+  const resetPassword = async ({ username, displayName, newPassword }) => {
     const cleanId = username.trim().toLowerCase();
 
     if (!newPassword || newPassword.length < 4) {
@@ -130,11 +145,8 @@ export function AuthProvider({ children }) {
       throw new Error('ชื่อ-นามสกุลไม่ตรงกับข้อมูลที่ลงทะเบียนไว้');
     }
 
-    if (existingUser.role === 'watcher' && passcode !== 'WATCHER2026') {
-      throw new Error('บัญชีนี้เป็นตำแหน่งผู้ตรวจจุด กรุณากรอกรหัสยืนยันตำแหน่งให้ถูกต้อง');
-    }
-    if (existingUser.role === 'admin' && passcode !== 'ADMIN2026') {
-      throw new Error('บัญชีนี้เป็นตำแหน่งแอดมิน กรุณากรอกรหัสยืนยันตำแหน่งให้ถูกต้อง');
+    if (existingUser.role === 'watcher' || existingUser.role === 'admin') {
+      throw new Error('บัญชีเจ้าหน้าที่ไม่สามารถรีเซ็ตรหัสผ่านเองได้ กรุณาติดต่อผู้ดูแลโครงการ');
     }
 
     const { error: updateError } = await supabase
