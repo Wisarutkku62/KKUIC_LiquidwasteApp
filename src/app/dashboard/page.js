@@ -142,7 +142,7 @@ export default function DashboardPage() {
     return (
       <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 pb-16">
         <div className="h-44 bg-emerald-700/90 dark:bg-emerald-950 animate-pulse" />
-        <div className="max-w-4xl mx-auto px-4 mt-6 space-y-4 animate-pulse">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6 space-y-4 animate-pulse motion-reduce:animate-none">
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
             <div className="h-28 rounded-3xl bg-slate-200 dark:bg-slate-800" />
             <div className="h-28 rounded-3xl bg-slate-200 dark:bg-slate-800" />
@@ -163,20 +163,17 @@ export default function DashboardPage() {
 
   return (
     <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 pb-16 transition-colors duration-300">
-      <header className="bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950 dark:border-b dark:border-emerald-900/50 text-white pt-6 pb-8 px-4 shadow-md">
-        <div className="max-w-4xl mx-auto">
+      <header className="relative overflow-hidden bg-linear-to-br from-emerald-700 via-emerald-600 to-teal-700 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950 dark:border-b dark:border-emerald-900/50 text-white pt-6 pb-8 px-4 shadow-md">
+        <div aria-hidden="true" className="pointer-events-none absolute -right-20 -top-32 h-80 w-80 rounded-full border border-white/10" />
+        <div className="relative max-w-6xl mx-auto">
           <div className="flex items-center justify-between gap-2">
             <Link
               href="/"
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-bold transition-all active:scale-95"
+              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-bold transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <ArrowLeft className="w-4 h-4" />
+              <ArrowLeft className="w-4 h-4" aria-hidden="true" />
               <span>หน้าหลัก</span>
             </Link>
-
-            <h1 className="text-base sm:text-lg font-extrabold tracking-tight text-center">
-              สถิติการแยกน้ำลดคาร์บอน
-            </h1>
 
             <div className="flex items-center gap-1.5">
               <button
@@ -184,12 +181,12 @@ export default function DashboardPage() {
                 onClick={toggleTheme}
                 aria-label={theme === 'dark' ? 'เปลี่ยนเป็นโหมดสว่าง' : 'เปลี่ยนเป็นโหมดมืด'}
                 title={theme === 'dark' ? 'โหมดสว่าง' : 'โหมดมืด'}
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 p-2 text-xs font-bold transition-all active:scale-95"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 p-2 text-xs font-bold transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
                 {theme === 'dark' ? (
-                  <Sun className="w-4 h-4 text-amber-300" />
+                  <Sun className="w-4 h-4 text-amber-300" aria-hidden="true" />
                 ) : (
-                  <Moon className="w-4 h-4" />
+                  <Moon className="w-4 h-4" aria-hidden="true" />
                 )}
               </button>
 
@@ -199,19 +196,32 @@ export default function DashboardPage() {
                 disabled={fetching}
                 aria-label="รีเฟรชข้อมูลสถิติ"
                 title="รีเฟรชข้อมูล"
-                className="inline-flex min-h-10 min-w-10 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 p-2 text-xs font-bold transition-all active:scale-95 disabled:opacity-50"
+                className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl bg-white/15 hover:bg-white/25 p-2 text-xs font-bold transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50"
               >
-                <RefreshCw className={`w-4 h-4 ${fetching ? 'animate-spin' : ''}`} />
+                <RefreshCw className={`w-4 h-4 ${fetching ? 'animate-spin motion-reduce:animate-none' : ''}`} aria-hidden="true" />
               </button>
 
               <Link
                 href="/profile"
-                className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-bold transition-all active:scale-95"
+                aria-label="โปรไฟล์"
+                className="inline-flex min-h-11 items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3 py-2 text-xs font-bold transition-all active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
               >
-                <User className="w-4 h-4" />
+                <User className="w-4 h-4" aria-hidden="true" />
                 <span className="hidden sm:inline">โปรไฟล์</span>
               </Link>
             </div>
+          </div>
+
+          <div className="mt-6">
+            <p className="text-xs font-bold uppercase tracking-[0.16em] text-emerald-100">
+              สรุปผลกระทบต่อสิ่งแวดล้อม
+            </p>
+            <h1 className="mt-1 text-xl sm:text-2xl font-extrabold tracking-tight">
+              สถิติการแยกน้ำลดคาร์บอน
+            </h1>
+            <p className="mt-1 max-w-2xl text-sm text-emerald-50">
+              ติดตามปริมาณการแยกของเหลวและผลลัพธ์ที่ช่วยลดการปล่อยคาร์บอน
+            </p>
           </div>
 
           <div
@@ -224,13 +234,13 @@ export default function DashboardPage() {
               role="tab"
               aria-selected={activeTab === 'personal'}
               onClick={() => setActiveTab('personal')}
-              className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all duration-200 active:scale-[0.98] ${
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 activeTab === 'personal'
                   ? 'bg-white text-emerald-800 shadow-sm dark:bg-slate-900 dark:text-emerald-400'
                   : 'text-emerald-100 hover:bg-white/10'
               }`}
             >
-              <User className="w-4 h-4" />
+              <User className="w-4 h-4" aria-hidden="true" />
               <span>สถิติของฉัน</span>
             </button>
 
@@ -239,20 +249,20 @@ export default function DashboardPage() {
               role="tab"
               aria-selected={activeTab === 'global'}
               onClick={() => setActiveTab('global')}
-              className={`flex items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all duration-200 active:scale-[0.98] ${
+              className={`flex min-h-11 items-center justify-center gap-2 rounded-xl py-2.5 text-xs sm:text-sm font-bold transition-all duration-200 active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 activeTab === 'global'
                   ? 'bg-white text-emerald-800 shadow-sm dark:bg-slate-900 dark:text-emerald-400'
                   : 'text-emerald-100 hover:bg-white/10'
               }`}
             >
-              <Globe className="w-4 h-4" />
+              <Globe className="w-4 h-4" aria-hidden="true" />
               <span>สถิติภาพรวมทั้งระบบ</span>
             </button>
           </div>
         </div>
       </header>
 
-      <section className="max-w-4xl mx-auto px-4 mt-6">
+      <section className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 mt-6">
         {fetching ? (
           <div className="space-y-5 animate-pulse">
             <div className="flex justify-between items-center px-1">
@@ -275,7 +285,7 @@ export default function DashboardPage() {
         ) : (
           <div
             key={activeTab}
-            className="space-y-5 animate-[fadeSlideUp_0.3s_ease-out]"
+            className="space-y-5 animate-[fadeSlideUp_0.3s_ease-out] motion-reduce:animate-none"
           >
             {activeTab === 'personal' ? (
               <>
@@ -300,7 +310,7 @@ export default function DashboardPage() {
                         จำนวนครั้งที่เทแยก
                       </span>
                       <span className="grid h-9 w-9 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                        <Recycle className="h-4 w-4" />
+                        <Recycle className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </div>
                     <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
@@ -315,7 +325,7 @@ export default function DashboardPage() {
                         ปริมาณน้ำที่แยกได้
                       </span>
                       <span className="grid h-9 w-9 place-items-center rounded-2xl bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
-                        <Droplets className="h-4 w-4" />
+                        <Droplets className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </div>
                     <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">
@@ -330,7 +340,7 @@ export default function DashboardPage() {
                         ลดคาร์บอนสะสม
                       </span>
                       <span className="grid h-9 w-9 place-items-center rounded-2xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                        <Leaf className="h-4 w-4" />
+                        <Leaf className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </div>
                     <p className="mt-3 text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
@@ -342,7 +352,7 @@ export default function DashboardPage() {
 
                 <div className="rounded-3xl border border-emerald-200/80 dark:border-emerald-900/60 bg-linear-to-r from-emerald-50 to-teal-50 dark:from-emerald-950/50 dark:to-teal-950/40 p-5 flex items-center gap-4">
                   <div className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-emerald-600 dark:bg-emerald-800 text-white shadow-xs">
-                    <Sparkles className="h-6 w-6" />
+                    <Sparkles className="h-6 w-6" aria-hidden="true" />
                   </div>
                   <div className="min-w-0">
                     <p className="text-xs font-bold text-emerald-800 dark:text-emerald-300">
@@ -360,7 +370,7 @@ export default function DashboardPage() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex items-center gap-2.5">
                       <span className="grid h-9 w-9 place-items-center rounded-2xl bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400">
-                        <BarChart3 className="h-4 w-4" />
+                        <BarChart3 className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div>
                         <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
@@ -376,7 +386,13 @@ export default function DashboardPage() {
                     </span>
                   </div>
 
-                  <div className="mt-6 grid grid-cols-7 gap-2 sm:gap-3 items-end h-44 pt-4">
+                  <div
+                    role="img"
+                    aria-label={`ปริมาณน้ำที่แยกได้ 7 วันล่าสุด: ${personalData.dailyChart
+                      .map((day) => `${day.label} ${day.liters} ลิตร`)
+                      .join(', ')}`}
+                    className="mt-6 grid grid-cols-7 gap-2 sm:gap-3 items-end h-44 pt-4"
+                  >
                     {personalData.dailyChart.map((day) => {
                       const heightPercent = day.liters > 0
                         ? Math.max(14, Math.round((day.liters / maxChartLiters) * 100))
@@ -410,7 +426,7 @@ export default function DashboardPage() {
                           >
                             {day.isToday ? 'วันนี้' : day.label}
                           </span>
-                          <span className="text-[10px] text-slate-400 dark:text-slate-500 tabular-nums">
+                          <span className="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
                             {day.count} ครั้ง
                           </span>
                         </div>
@@ -423,7 +439,7 @@ export default function DashboardPage() {
                   <div className="flex items-center justify-between mb-4">
                     <div className="flex items-center gap-2.5">
                       <span className="grid h-9 w-9 place-items-center rounded-2xl bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300">
-                        <History className="h-4 w-4" />
+                        <History className="h-4 w-4" aria-hidden="true" />
                       </span>
                       <div>
                         <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
@@ -446,9 +462,9 @@ export default function DashboardPage() {
                       </p>
                       <Link
                         href="/scan"
-                        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-900 dark:hover:bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white transition active:scale-95"
+                        className="mt-4 inline-flex min-h-11 items-center gap-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-900 dark:hover:bg-emerald-800 px-4 py-2.5 text-xs font-bold text-white transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
                       >
-                        <QrCode className="w-4 h-4" />
+                        <QrCode className="w-4 h-4" aria-hidden="true" />
                         <span>ไปหน้าบันทึกการเทแยกน้ำ</span>
                       </Link>
                     </div>
@@ -466,11 +482,11 @@ export default function DashboardPage() {
                           >
                             <div className="flex items-center gap-3 min-w-0">
                               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-2xl bg-sky-50 text-sky-600 dark:bg-sky-950/50 dark:text-sky-400">
-                                <Droplets className="h-5 w-5" />
+                                <Droplets className="h-5 w-5" aria-hidden="true" />
                               </span>
                               <div className="min-w-0">
                                 <p className="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100 truncate flex items-center gap-1">
-                                  <MapPin className="w-3.5 h-3.5 shrink-0 text-slate-400" />
+                                  <MapPin className="w-3.5 h-3.5 shrink-0 text-slate-500 dark:text-slate-400" aria-hidden="true" />
                                   <span className="truncate">{station}</span>
                                 </p>
                                 <p className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums">
@@ -512,7 +528,7 @@ export default function DashboardPage() {
                         ผู้ร่วมโครงการ
                       </span>
                       <span className="grid h-8 w-8 place-items-center rounded-xl bg-violet-100 text-violet-700 dark:bg-violet-950/60 dark:text-violet-300">
-                        <Users className="h-4 w-4" />
+                        <Users className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </div>
                     <p className="mt-3 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
@@ -527,7 +543,7 @@ export default function DashboardPage() {
                         เทแยกรวมทั้งหมด
                       </span>
                       <span className="grid h-8 w-8 place-items-center rounded-xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                        <Recycle className="h-4 w-4" />
+                        <Recycle className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </div>
                     <p className="mt-3 text-2xl font-extrabold text-slate-900 dark:text-white tabular-nums">
@@ -542,7 +558,7 @@ export default function DashboardPage() {
                         ปริมาณน้ำรวม
                       </span>
                       <span className="grid h-8 w-8 place-items-center rounded-xl bg-sky-100 text-sky-700 dark:bg-sky-950/60 dark:text-sky-300">
-                        <Droplets className="h-4 w-4" />
+                        <Droplets className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </div>
                     <p className="mt-3 text-2xl font-extrabold text-sky-600 dark:text-sky-400 tabular-nums">
@@ -557,7 +573,7 @@ export default function DashboardPage() {
                         ลดคาร์บอนรวม
                       </span>
                       <span className="grid h-8 w-8 place-items-center rounded-xl bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300">
-                        <Leaf className="h-4 w-4" />
+                        <Leaf className="h-4 w-4" aria-hidden="true" />
                       </span>
                     </div>
                     <p className="mt-3 text-2xl font-extrabold text-emerald-600 dark:text-emerald-400 tabular-nums">
@@ -570,7 +586,7 @@ export default function DashboardPage() {
                 <div className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 sm:p-6 shadow-xs transition-colors">
                   <div className="flex items-center gap-2.5 mb-4">
                     <span className="grid h-9 w-9 place-items-center rounded-2xl bg-amber-100 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300">
-                      <Trophy className="h-4 w-4" />
+                      <Trophy className="h-4 w-4" aria-hidden="true" />
                     </span>
                     <div>
                       <h3 className="text-sm font-extrabold text-slate-900 dark:text-slate-100">
