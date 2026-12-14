@@ -22,11 +22,13 @@ import {
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useDialog } from '@/context/DialogContext';
 
 export default function WatcherAuditPage() {
   const router = useRouter();
   const { user, loading: authLoading } = useAuth();
   const { theme, toggleTheme } = useTheme();
+  const { toast } = useDialog();
   const [stationId, setStationId] = useState(1);
   const [liquidLiters, setLiquidLiters] = useState('');
   const [petKg, setPetKg] = useState('');
@@ -89,7 +91,9 @@ export default function WatcherAuditPage() {
     setSuccessMsg('');
 
     if (!user) {
-      setErrorMsg('ไม่พบข้อมูลผู้ใช้งาน กรุณาล็อกอินใหม่');
+      const msg = 'ไม่พบข้อมูลผู้ใช้งาน กรุณาล็อกอินใหม่';
+      setErrorMsg(msg);
+      toast.error(msg);
       return;
     }
 
@@ -111,7 +115,9 @@ export default function WatcherAuditPage() {
       const { error } = await supabase.from('watcher_audits').insert([payload]);
       if (error) throw error;
 
-      setSuccessMsg(`บันทึกผลตรวจจุดที่ ${stationId} สำเร็จ ลดคาร์บอนได้ ${calculatedCo2} kgCO2e`);
+      const msg = `บันทึกผลตรวจจุดที่ ${stationId} สำเร็จ ลดคาร์บอนได้ ${calculatedCo2} kgCO2e`;
+      setSuccessMsg(msg);
+      toast.success(msg);
 
       setLiquidLiters('');
       setPetKg('');
@@ -122,7 +128,9 @@ export default function WatcherAuditPage() {
       await fetchRecentAudits();
     } catch (err) {
       console.error('Error saving watcher audit:', err?.message);
-      setErrorMsg(`บันทึกไม่สำเร็จ: ${err?.message || 'เกิดข้อผิดพลาด'}`);
+      const msg = `บันทึกไม่สำเร็จ: ${err?.message || 'เกิดข้อผิดพลาด'}`;
+      setErrorMsg(msg);
+      toast.error(msg);
     } finally {
       setLoading(false);
     }
