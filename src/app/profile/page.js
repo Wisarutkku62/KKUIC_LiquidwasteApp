@@ -256,9 +256,11 @@ export default function ProfilePage() {
                 onClick={() => fileInputRef.current?.click()}
                 disabled={uploadingAvatar}
                 aria-label="อัปโหลดรูปโปรไฟล์"
-                className="absolute -bottom-1 -right-1 grid h-11 w-11 place-items-center rounded-full bg-emerald-700 dark:bg-emerald-800 text-white shadow-md ring-2 ring-white dark:ring-slate-900 hover:bg-emerald-800 transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-60"
+                className="group/camera absolute -bottom-2 -right-2 grid h-11 w-11 place-items-center rounded-full text-white transition active:scale-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 disabled:opacity-60"
               >
-                <Camera className="w-4 h-4" aria-hidden="true" />
+                <span className="grid h-8 w-8 place-items-center rounded-full bg-emerald-700 shadow-md ring-2 ring-white transition-colors group-hover/camera:bg-emerald-800 dark:bg-emerald-800 dark:ring-slate-900">
+                  <Camera className="w-4 h-4" aria-hidden="true" />
+                </span>
               </button>
 
               <input
@@ -420,12 +422,17 @@ export default function ProfilePage() {
               onClick={toggleTheme}
               aria-label="สลับโหมดมืด-สว่าง"
               aria-pressed={theme === 'dark'}
-              className={`relative inline-flex h-11 w-14 shrink-0 items-center rounded-full p-1 transition-colors duration-300 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600 ${
-                theme === 'dark' ? 'bg-emerald-800' : 'bg-slate-300'
-              }`}
+              className="relative inline-flex h-11 w-14 shrink-0 items-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-emerald-600"
             >
               <span
-                className={`block h-6 w-6 rounded-full bg-white shadow-md transition-transform duration-300 motion-reduce:transition-none ${
+                aria-hidden="true"
+                className={`absolute inset-x-0 top-1/2 h-8 -translate-y-1/2 rounded-full transition-colors duration-300 motion-reduce:transition-none ${
+                  theme === 'dark' ? 'bg-emerald-800' : 'bg-slate-300'
+                }`}
+              />
+              <span
+                aria-hidden="true"
+                className={`absolute left-1 top-1/2 h-6 w-6 -translate-y-1/2 rounded-full bg-white shadow-md transition-transform duration-300 motion-reduce:transition-none ${
                   theme === 'dark' ? 'translate-x-6' : 'translate-x-0'
                 }`}
               />
