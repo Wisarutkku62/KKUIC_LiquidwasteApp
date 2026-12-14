@@ -7,7 +7,8 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { getRankInfo } from '@/lib/gamification';
 import { supabase } from '@/lib/supabase';
-import { Camera } from 'lucide-react';
+import RankIcon from '@/components/RankIcon';
+import { Camera, GraduationCap, Moon, Pencil, Search, ShieldCheck, Sun } from 'lucide-react';
 
 export default function ProfilePage() {
   const router = useRouter();
@@ -131,9 +132,9 @@ export default function ProfilePage() {
   };
 
   const getRoleBadge = (role) => {
-    if (role === 'admin') return { label: 'แอดมินระบบ', icon: '🛡️' };
-    if (role === 'watcher') return { label: 'ผู้ตรวจจุดคัดแยก', icon: '🔍' };
-    return { label: 'นักศึกษา / ผู้ใช้งานทั่วไป', icon: '🎓' };
+    if (role === 'admin') return { label: 'แอดมินระบบ', icon: ShieldCheck };
+    if (role === 'watcher') return { label: 'ผู้ตรวจจุดคัดแยก', icon: Search };
+    return { label: 'นักศึกษา / ผู้ใช้งานทั่วไป', icon: GraduationCap };
   };
 
   const handleSaveName = async (e) => {
@@ -181,6 +182,8 @@ export default function ProfilePage() {
 
   const { currentRank } = getRankInfo(user.lifetime_points || 0);
   const roleInfo = getRoleBadge(user.role);
+  const RoleIcon = roleInfo.icon;
+  const ThemeIcon = theme === 'dark' ? Moon : Sun;
   const initialLetter = (newName || user.display_name || user.username || 'U').charAt(0).toUpperCase();
 
   return (
@@ -252,7 +255,7 @@ export default function ProfilePage() {
 
           <div className="mt-2.5">
             <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold ${currentRank.bg} ${currentRank.color}`}>
-              <span>{currentRank.badge}</span>
+              <RankIcon rank={currentRank} className="h-3.5 w-3.5" />
               <span>{currentRank.name}</span>
             </span>
           </div>
@@ -262,7 +265,7 @@ export default function ProfilePage() {
           </h2>
           <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
             {user.username ? `@${user.username} • ` : ''}
-            {roleInfo.icon} {roleInfo.label}
+            <RoleIcon className="inline h-3.5 w-3.5 align-[-2px]" aria-hidden="true" /> {roleInfo.label}
           </p>
 
           <div className="grid grid-cols-3 gap-2 mt-5 pt-5 border-t border-slate-100 dark:border-slate-800">
@@ -307,8 +310,8 @@ export default function ProfilePage() {
           <div>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">
-                  ✏️
+                <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                  <Pencil className="w-4 h-4 text-slate-600 dark:text-slate-300" aria-hidden="true" />
                 </div>
                 <div>
                   <div className="text-sm font-bold text-slate-800 dark:text-slate-100">
@@ -365,8 +368,11 @@ export default function ProfilePage() {
 
           <div className="flex items-center justify-between py-1">
             <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center text-lg">
-                {theme === 'dark' ? '🌙' : '☀️'}
+              <div className="w-10 h-10 rounded-2xl bg-slate-100 dark:bg-slate-800 flex items-center justify-center">
+                <ThemeIcon
+                  className={`w-4 h-4 ${theme === 'dark' ? 'text-amber-400' : 'text-sky-600'}`}
+                  aria-hidden="true"
+                />
               </div>
               <div>
                 <div className="text-sm font-bold text-slate-800 dark:text-slate-100">

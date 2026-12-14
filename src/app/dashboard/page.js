@@ -7,6 +7,7 @@ import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
 import { supabase } from '@/lib/supabase';
 import { getRankInfo } from '@/lib/gamification';
+import RankIcon from '@/components/RankIcon';
 import {
   ArrowLeft,
   User,
@@ -620,7 +621,8 @@ export default function DashboardPage() {
                                 )}
                               </div>
                               <span className="text-[11px] text-slate-500 dark:text-slate-400">
-                                {rankInfo.currentRank.badge} {rankInfo.currentRank.name}
+                                <RankIcon rank={rankInfo.currentRank} className="mr-1 inline h-3.5 w-3.5 align-[-2px]" />
+                                {rankInfo.currentRank.name}
                               </span>
                             </div>
                           </div>
