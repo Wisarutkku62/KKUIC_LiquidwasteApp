@@ -1,6 +1,15 @@
 import { NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 
+function generateNextInviteCode() {
+  const randomDigits = Math.floor(1000 + Math.random() * 9000);
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  const suffix = Array.from({ length: 2 }, () =>
+    chars.charAt(Math.floor(Math.random() * chars.length))
+  ).join('');
+  return `WCH-2026-${randomDigits}-${suffix}`;
+}
+
 export async function POST(request) {
   try {
     const { inviteCode, username } = await request.json();
@@ -48,6 +57,7 @@ export async function POST(request) {
       );
     }
 
+    // 1. ตัดสิทธิ์รหัสเดิม
     const { error: updateError } = await supabase
       .from('watcher_invites')
       .update({
@@ -63,6 +73,15 @@ export async function POST(request) {
         { status: 500 }
       );
     }
+
+    const nextCode = generateNextInviteCode();
+    await supabase.from('watcher_invites').insert([
+      {
+        code: nextCode,
+        note: `สร้างอัตโนมัติแทนรหัส ${invite.code}`,
+        is_used: false,
+      },
+    ]);
 
     return NextResponse.json({ valid: true });
   } catch (err) {
