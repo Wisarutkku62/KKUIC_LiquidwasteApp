@@ -1,16 +1,14 @@
 import { NextResponse } from 'next/server';
-import { Resend } from 'resend';
+import nodemailer from 'nodemailer';
 import { supabase } from '@/lib/supabase';
 
-const resend = new Resend(process.env.RESEND_API_KEY);
-
-const ALLOWED_DOMAINS = [];
+const ALLOWED_DOMAINS = ['kkumail.com', 'kku.ac.th'];
 
 export async function POST(request) {
   try {
-    if (!process.env.RESEND_API_KEY) {
+    if (!process.env.GMAIL_USER || !process.env.GMAIL_APP_PASSWORD) {
       return NextResponse.json(
-        { success: false, message: 'ยังไม่ได้ตั้งค่า RESEND_API_KEY ในระบบ' },
+        { success: false, message: 'ยังไม่ได้ตั้งค่า GMAIL_USER หรือ GMAIL_APP_PASSWORD ในระบบ' },
         { status: 500 }
       );
     }
@@ -69,34 +67,41 @@ export async function POST(request) {
       );
     }
 
-    const { error: mailError } = await resend.emails.send({
-      from: 'Waste Liquid App <onboarding@resend.dev>',
-      to: [cleanEmail],
-      subject: `[${otpCode}] รหัสยืนยันสมัครผู้ตรวจจุด (Watcher) - Waste Liquid App`,
-      html: `
-        <div style="font-family: sans-serif; max-width: 480px; margin: 0 auto; padding: 24px; border: 1px solid #e2e8f0; border-radius: 16px;">
-          <h2 style="color: #065f46; margin-top: 0;">ยืนยันสิทธิ์ผู้ตรวจจุด (Watcher)</h2>
-          <p style="color: #334155; font-size: 14px; line-height: 1.6;">
-            คุณได้ทำการขอรหัสยืนยันสำหรับลงทะเบียนตำแหน่งผู้ตรวจจุดในระบบ <strong>Zero Liquid Waste</strong> กรุณานำรหัสด้านล่างไปกรอกในหน้าสมัครสมาชิก:
-          </p>
-          <div style="background: #ecfdf5; border: 1px dashed #10b981; border-radius: 12px; padding: 16px; text-align: center; margin: 20px 0;">
-            <span style="font-size: 26px; font-weight: 800; letter-spacing: 3px; color: #047857;">${otpCode}</span>
-          </div>
-          <p style="color: #64748b; font-size: 12px;">
-            &bull; รหัสนี้ใช้ได้เพียง 1 ครั้ง และจะหมดอายุภายใน <strong>10 นาที</strong>
-          </p>
-        </div>
-      `,
+    const transporter = nodemailer.createTransport({
+      service: 'gmail',
+      auth: {
+        user: process.env.GMAIL_USER,
+        pass: process.env.GMAIL_APP_PASSWORD,
+      },
     });
 
-    if (mailError) {
+    try {
+      await transporter.sendMail({
+        from: `"Zero Liquid Waste System" <${process.env.GMAIL_USER}>`,
+        replyTo: process.env.GMAIL_USER,
+        to: cleanEmail,
+        subject: `รหัสยืนยันการลงทะเบียนผู้ตรวจจุด (Watcher) - Zero Liquid Waste`,
+        text: `รหัสยืนยัน (OTP) สำหรับลงทะเบียนผู้ตรวจจุดในระบบ Zero Liquid Waste ของคุณคือ: ${otpCode}\n\nรหัสนี้ใช้ได้ 1 ครั้ง และจะหมดอายุภายใน 10 นาที\nหากคุณไม่ได้เป็นผู้ทำรายการ กรุณาเพิกเฉยต่ออีเมลฉบับนี้`,
+        html: `
+    <div style="font-family: Arial, sans-serif; max-width: 500px; margin: 0 auto; color: #1e293b; line-height: 1.6;">
+      <p>สวัสดีครับ,</p>
+      <p>คุณได้ทำการขอรหัสยืนยันสำหรับลงทะเบียนตำแหน่ง <strong>ผู้ตรวจจุด (Watcher)</strong> ในระบบ Zero Liquid Waste กรุณานำรหัสด้านล่างไปกรอกในหน้าสมัครสมาชิก:</p>
+      <div style="background-color: #f8fafc; border: 1px solid #cbd5e1; border-radius: 8px; padding: 14px 20px; margin: 18px 0; text-align: center;">
+        <span style="font-size: 22px; font-weight: bold; letter-spacing: 2px; color: #0f172a;">${otpCode}</span>
+      </div>
+      <p style="font-size: 13px; color: #475569;">หมายเหตุ: รหัสนี้สามารถใช้งานได้เพียง 1 ครั้ง และจะหมดอายุภายใน 10 นาที</p>
+      <hr style="border: none; border-top: 1px solid #e2e8f0; margin: 20px 0;" />
+      <p style="font-size: 12px; color: #64748b;">ข้อความอัตโนมัติจากโครงการ Zero Liquid Waste</p>
+    </div>
+  `,
+      });
+    } catch (mailError) {
       if (insertedInvite?.id) {
         await supabase
           .from('watcher_invites')
           .update({ is_used: true })
           .eq('id', insertedInvite.id);
       }
-
       return NextResponse.json(
         { success: false, message: `ส่งอีเมลไม่สำเร็จ: ${mailError.message}` },
         { status: 500 }
