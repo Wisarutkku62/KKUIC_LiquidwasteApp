@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { useAuth } from '@/context/AuthContext';
 import { useTheme } from '@/context/ThemeContext';
+import { useDialog } from '@/context/DialogContext';
 import { getRankInfo } from '@/lib/gamification';
 import { supabase } from '@/lib/supabase';
 import RankIcon from '@/components/RankIcon';
@@ -26,7 +27,7 @@ export default function ProfilePage() {
   const fileInputRef = useRef(null);
   const { user, logout, loading, refreshUser } = useAuth();
   const { theme, toggleTheme } = useTheme();
-
+  const { confirm } = useDialog();
   const [isEditingName, setIsEditingName] = useState(false);
   const [newName, setNewName] = useState('');
   const [avatarPreview, setAvatarPreview] = useState('');
@@ -34,7 +35,6 @@ export default function ProfilePage() {
   const [saving, setSaving] = useState(false);
   const [toast, setToast] = useState({ type: '', text: '' });
   const [personalStats, setPersonalStats] = useState({ totalScans: 0, totalLiquidMl: 0 });
-
   const fetchUserSummary = useCallback(async (currentUser) => {
     try {
       const { data, error } = await supabase.from('user_logs').select('*');
@@ -172,7 +172,17 @@ export default function ProfilePage() {
     }
   };
 
-  const handleLogout = () => {
+  const handleLogout = async () => {
+    const isConfirmed = await confirm({
+      title: 'ยืนยันการออกจากระบบ',
+      message: 'คุณต้องการออกจากระบบใช่หรือไม่?',
+      confirmText: 'ออกจากระบบ',
+      cancelText: 'ยกเลิก',
+      variant: 'danger',
+    });
+
+    if (!isConfirmed) return;
+
     logout();
     router.push('/login');
   };
