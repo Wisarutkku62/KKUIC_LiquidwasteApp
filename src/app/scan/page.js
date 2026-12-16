@@ -170,12 +170,12 @@ export default function ScanPage() {
   }
 
   return (
-    <main className="relative min-h-dvh overflow-hidden bg-slate-50 px-4 pb-12 transition-colors duration-300 dark:bg-slate-950 sm:px-6 lg:px-8">
+    <main className="relative min-h-dvh overflow-hidden bg-slate-50 px-3 pb-8 transition-colors duration-300 dark:bg-slate-950 sm:px-6 sm:pb-12 lg:px-8">
       <div className="pointer-events-none absolute -right-36 -top-32 h-96 w-96 rounded-full bg-emerald-100/70 blur-3xl dark:bg-emerald-950/30" />
       <div className="pointer-events-none absolute -bottom-40 -left-32 h-96 w-96 rounded-full bg-teal-100/70 blur-3xl dark:bg-teal-950/30" />
 
-      <div className="relative mx-auto max-w-5xl pt-4 sm:pt-8">
-        <header className="relative overflow-hidden rounded-b-4xl bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 px-5 py-6 text-white shadow-xl shadow-emerald-950/10 dark:border dark:border-emerald-900/50 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
+      <div className="relative mx-auto max-w-5xl pt-3 sm:pt-8">
+        <header className="relative overflow-hidden rounded-b-4xl bg-linear-to-br from-emerald-900 via-emerald-800 to-teal-700 px-4 py-5 text-white shadow-xl shadow-emerald-950/10 dark:border dark:border-emerald-900/50 dark:from-emerald-950 dark:via-emerald-900 dark:to-teal-950 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
           <div className="pointer-events-none absolute -right-16 -top-20 h-64 w-64 rounded-full border border-white/10" />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <button
@@ -209,13 +209,13 @@ export default function ScanPage() {
             </div>
           </div>
 
-          <div className="relative mt-8 grid gap-6 sm:mt-10 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div className="relative mt-6 grid gap-4 sm:mt-10 sm:grid-cols-[1fr_auto] sm:items-end sm:gap-6">
             <div>
               <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-emerald-200 dark:text-emerald-300">
                 <Droplets className="h-4 w-4" aria-hidden="true" />
                 Make every drop count
               </p>
-              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <h1 className="text-2xl leading-tight font-extrabold tracking-tight sm:text-4xl">
                 บันทึกการเทแยกน้ำ
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-emerald-100 dark:text-emerald-200/80">
@@ -223,7 +223,7 @@ export default function ScanPage() {
               </p>
             </div>
 
-            <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur sm:p-4">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-amber-300/15 text-amber-200">
                 <Sparkles className="h-5 w-5" aria-hidden="true" />
               </span>
@@ -262,12 +262,12 @@ export default function ScanPage() {
         <form
           onSubmit={handleSubmit}
           aria-busy={loading}
-          className="mt-5 space-y-5 sm:mt-6"
+          className="mt-4 space-y-4 sm:mt-6 sm:space-y-5"
         >
           <div className="grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
             <section
               aria-labelledby="evidence-heading"
-              className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6"
+              className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/50 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6"
             >
               <div className="mb-5 flex items-start gap-3">
                 <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-50 text-emerald-800 dark:bg-emerald-950/80 dark:text-emerald-400">
@@ -338,12 +338,12 @@ export default function ScanPage() {
                   />
                   <label
                     htmlFor="evidence-image"
-                    className="flex min-h-64 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 px-5 py-8 text-center transition hover:border-emerald-500 hover:bg-emerald-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/25 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/40"
+                    className="flex min-h-52 cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-emerald-300 bg-emerald-50/60 px-4 py-6 text-center transition hover:border-emerald-500 hover:bg-emerald-50 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-emerald-700 dark:border-emerald-800/70 dark:bg-emerald-950/25 dark:hover:border-emerald-700 dark:hover:bg-emerald-950/40 sm:min-h-64 sm:px-5 sm:py-8"
                   >
                     <span className="grid h-14 w-14 place-items-center rounded-2xl bg-white text-emerald-700 shadow-sm dark:bg-slate-800 dark:text-emerald-400">
                       <Camera className="h-7 w-7" aria-hidden="true" />
                     </span>
-                    <span className="mt-4 font-bold text-slate-800 dark:text-slate-100">
+                    <span className="mt-4 text-sm font-bold text-slate-800 dark:text-slate-100 sm:text-base">
                       แตะเพื่อถ่ายรูปหรือเลือกรูปภาพ
                     </span>
                     <span className="mt-1 text-xs text-slate-500 dark:text-slate-400">
@@ -360,7 +360,7 @@ export default function ScanPage() {
             <div className="space-y-5">
               <section
                 aria-labelledby="location-heading"
-                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6"
+                className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/50 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6"
               >
                 <div className="mb-4 flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-sky-50 text-sky-800 dark:bg-sky-950/60 dark:text-sky-300">
@@ -394,7 +394,7 @@ export default function ScanPage() {
 
               <section
                 aria-labelledby="volume-heading"
-                className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm shadow-slate-200/50 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6"
+                className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm shadow-slate-200/50 transition-colors dark:border-slate-800 dark:bg-slate-900 dark:shadow-none sm:p-6"
               >
                 <div className="mb-4 flex items-start gap-3">
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-50 text-teal-800 dark:bg-teal-950/60 dark:text-teal-300">

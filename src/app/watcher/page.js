@@ -177,9 +177,9 @@ export default function WatcherAuditPage() {
   }
 
   return (
-    <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 px-4 pb-12 sm:px-6 lg:px-8 transition-colors duration-300">
-      <div className="mx-auto max-w-6xl pt-4 sm:pt-8">
-        <header className="relative overflow-hidden rounded-b-4xl bg-linear-to-br from-sky-900 via-sky-800 to-cyan-700 dark:from-slate-900 dark:via-sky-950 dark:to-cyan-950 px-5 py-6 text-white shadow-xl shadow-sky-950/10 dark:border dark:border-sky-900/50 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
+    <main className="min-h-dvh bg-slate-50 dark:bg-slate-950 px-3 pb-8 sm:px-6 sm:pb-12 lg:px-8 transition-colors duration-300">
+      <div className="mx-auto max-w-6xl pt-3 sm:pt-8">
+        <header className="relative overflow-hidden rounded-b-4xl bg-linear-to-br from-sky-900 via-sky-800 to-cyan-700 dark:from-slate-900 dark:via-sky-950 dark:to-cyan-950 px-4 py-5 text-white shadow-xl shadow-sky-950/10 dark:border dark:border-sky-900/50 sm:rounded-3xl sm:px-8 sm:py-8 lg:px-10 lg:py-9">
           <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full border border-white/10" />
           <div className="relative flex flex-wrap items-center justify-between gap-4">
             <button
@@ -213,20 +213,20 @@ export default function WatcherAuditPage() {
             </div>
           </div>
 
-          <div className="relative mt-8 grid gap-6 sm:mt-10 sm:grid-cols-[1fr_auto] sm:items-end">
+          <div className="relative mt-6 grid gap-4 sm:mt-10 sm:grid-cols-[1fr_auto] sm:items-end sm:gap-6">
             <div>
               <p className="mb-2 flex items-center gap-2 text-xs font-bold uppercase tracking-[0.18em] text-sky-200 dark:text-sky-300">
                 <Leaf className="h-4 w-4" aria-hidden="true" />
                 Station quality · Project impact
               </p>
-              <h1 className="text-3xl font-extrabold tracking-tight sm:text-4xl">
+              <h1 className="text-2xl leading-tight font-extrabold tracking-tight sm:text-4xl">
                 ตรวจจุดคัดแยก
               </h1>
               <p className="mt-2 max-w-xl text-sm leading-6 text-sky-100 dark:text-sky-200/80">
                 บันทึกปริมาณน้ำ ความสะอาด และวัสดุรีไซเคิลในแต่ละจุด
               </p>
             </div>
-            <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-4 backdrop-blur">
+            <div className="flex items-center gap-3 rounded-2xl border border-white/15 bg-white/10 p-3.5 backdrop-blur sm:p-4">
               <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/15 text-sky-100">
                 <ShieldCheck className="h-5 w-5" aria-hidden="true" />
               </span>
@@ -240,8 +240,8 @@ export default function WatcherAuditPage() {
           </div>
         </header>
 
-        <div className="mt-5 grid gap-5 lg:grid-cols-[1.05fr_0.95fr]">
-          <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm shadow-slate-200/50 dark:shadow-none sm:p-6 transition-colors">
+        <div className="mt-4 grid gap-4 lg:mt-5 lg:grid-cols-[1.05fr_0.95fr] lg:gap-5">
+          <section className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm shadow-slate-200/50 dark:shadow-none sm:p-6 transition-colors">
             <div className="mb-5 flex items-center gap-3">
               <span className="grid h-10 w-10 place-items-center rounded-xl bg-sky-50 dark:bg-sky-950/60 text-sky-800 dark:text-sky-300">
                 <Droplets className="h-5 w-5" aria-hidden="true" />
@@ -274,7 +274,7 @@ export default function WatcherAuditPage() {
 
             <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <label htmlFor="watcher-station" className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="watcher-station" className="mb-1.5 block text-sm leading-5 font-semibold text-slate-700 dark:text-slate-300">
                   1. จุดคัดแยกที่เข้าตรวจ (Station)
                 </label>
                 <select
@@ -292,7 +292,7 @@ export default function WatcherAuditPage() {
               </div>
 
               <div>
-                <label htmlFor="watcher-liquid-liters" className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="watcher-liquid-liters" className="mb-1.5 block text-sm leading-5 font-semibold text-slate-700 dark:text-slate-300">
                   2. ปริมาณน้ำที่เทแยกได้รวม (ลิตร)
                 </label>
                 <input
@@ -314,7 +314,7 @@ export default function WatcherAuditPage() {
                   3. น้ำหนักบรรจุภัณฑ์สะอาดที่คัดแยกได้ (กิโลกรัม)
                 </legend>
 
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                <div className="grid grid-cols-1 gap-3 min-[380px]:grid-cols-2 sm:grid-cols-3">
                   <div>
                     <label htmlFor="watcher-pet-kg" className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">ขวดใส (PET)</label>
                     <input
@@ -345,7 +345,7 @@ export default function WatcherAuditPage() {
                     />
                   </div>
 
-                  <div>
+                  <div className="min-[380px]:col-span-2 sm:col-span-1">
                     <label htmlFor="watcher-aluminum-kg" className="mb-1 block text-xs font-medium text-slate-600 dark:text-slate-400">กระป๋อง (Alu)</label>
                     <input
                       id="watcher-aluminum-kg"
@@ -361,8 +361,8 @@ export default function WatcherAuditPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-between gap-3 border-t border-slate-200 dark:border-slate-700 pt-3 text-sm">
-                  <span className="text-slate-500 dark:text-slate-400">ลดการปล่อยก๊าซเรือนกระจกได้:</span>
+                <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-slate-200 dark:border-slate-700 pt-3 text-sm">
+                  <span className="min-w-0 text-slate-500 dark:text-slate-400">ลดการปล่อยก๊าซเรือนกระจกได้:</span>
                   <output aria-live="polite" className="shrink-0 font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
                     {calculatedCo2.toLocaleString()} kgCO2e
                   </output>
@@ -370,7 +370,7 @@ export default function WatcherAuditPage() {
               </fieldset>
 
               <fieldset>
-                <legend className="mb-1.5 text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <legend className="mb-1.5 text-sm leading-5 font-semibold text-slate-700 dark:text-slate-300">
                   4. คะแนนความสะอาดและความเรียบร้อยของจุดทิ้ง (1 - 5)
                 </legend>
                 <div className="grid grid-cols-5 gap-2">
@@ -394,7 +394,7 @@ export default function WatcherAuditPage() {
               </fieldset>
 
               <div>
-                <label htmlFor="watcher-notes" className="mb-1.5 block text-sm font-semibold text-slate-700 dark:text-slate-300">
+                <label htmlFor="watcher-notes" className="mb-1.5 block text-sm leading-5 font-semibold text-slate-700 dark:text-slate-300">
                   5. หมายเหตุ / ปัญหาที่พบ (ถ้ามี)
                 </label>
                 <textarea
@@ -427,8 +427,8 @@ export default function WatcherAuditPage() {
             </form>
           </section>
 
-          <section aria-labelledby="watcher-history-heading" className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 shadow-sm shadow-slate-200/50 dark:shadow-none sm:p-6 transition-colors">
-            <div className="mb-5 flex items-center justify-between gap-3">
+          <section aria-labelledby="watcher-history-heading" className="rounded-3xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm shadow-slate-200/50 dark:shadow-none sm:p-6 transition-colors">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
               <div className="flex items-center gap-3">
                 <span className="grid h-10 w-10 place-items-center rounded-xl bg-emerald-50 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-400">
                   <History className="h-5 w-5" aria-hidden="true" />
