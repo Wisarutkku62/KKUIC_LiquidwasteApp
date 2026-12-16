@@ -4,6 +4,7 @@ import { useEffect } from 'react'
 import { useRouter } from 'next/navigation'
 import { useAuth } from '@/context/AuthContext'
 import { useTheme } from '@/context/ThemeContext'
+import { useDialog } from '@/context/DialogContext'
 import { getRankInfo } from '@/lib/gamification'
 import RankIcon from '@/components/RankIcon'
 import {
@@ -26,6 +27,7 @@ export default function HomePage() {
   const router = useRouter()
   const { user, loading, logout, refreshUser } = useAuth()
   const { theme, toggleTheme } = useTheme()
+  const { confirm } = useDialog()
 
   useEffect(() => {
     if (!loading && !user) {
@@ -34,6 +36,21 @@ export default function HomePage() {
       refreshUser()
     }
   }, [loading, user?.id])
+
+  const handleLogout = async () => {
+    const isConfirmed = await confirm({
+      title: 'ยืนยันการออกจากระบบ',
+      message: 'คุณต้องการออกจากระบบใช่หรือไม่?',
+      confirmText: 'ออกจากระบบ',
+      cancelText: 'ยกเลิก',
+      variant: 'danger',
+    })
+
+    if (!isConfirmed) return
+
+    logout()
+    router.push('/login')
+  }
 
   if (loading || !user) {
     return (
@@ -124,7 +141,7 @@ export default function HomePage() {
 
               <button
                 type="button"
-                onClick={logout}
+                onClick={handleLogout}
                 aria-label="ออกจากระบบ"
                 title="ออกจากระบบ"
                 className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-3 text-sm font-semibold text-white transition-all duration-150 hover:bg-white/20 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
